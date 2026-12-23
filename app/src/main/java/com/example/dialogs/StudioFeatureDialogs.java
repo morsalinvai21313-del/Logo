@@ -1,0 +1,774 @@
+package com.example.dialogs;
+
+import android.app.Dialog;
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.GridLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.Switch;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+
+import com.example.R;
+import com.example.models.ImageAdjustments;
+import com.example.models.LayerModel;
+import com.example.models.ProjectModel;
+import com.example.project.ProjectManager;
+import com.example.utils.AppThemeManager;
+import com.example.utils.AssetUtils;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Reusable pure-white Lumina Studio dialogs for Text editing, Position, Grid, Mask,
+ * Filters, Textures, Stickers, Background, My Projects, Merge Confirmation, and Live Sliders.
+ */
+public final class StudioFeatureDialogs {
+
+    public interface TextCallback { void onText(String text); }
+    public interface PositionCallback { void onApply(float x, float y, float w, float h, float rot); }
+    public interface GridCallback { void onApply(boolean showGrid, int divisions, boolean snap); }
+    public interface MaskCallback { void onSelect(String maskType, boolean invert); }
+    public interface FilterCallback { void onSelect(String filterType, float intensity); }
+    public interface TextureCallback {
+        void onBuiltinSelected(String textureId);
+        void onRequestGalleryTexture();
+        void onClear();
+    }
+    public interface StickerCallback {
+        void onEmojiSelected(String emoji, String label);
+        void onRequestCustomSticker();
+    }
+    public interface BackgroundCallback {
+        void onTransparent();
+        void onSolid();
+        void onGradient();
+        void onImage();
+    }
+    public interface ProjectSelectCallback { void onSelect(ProjectManager.SavedProjectInfo info); }
+    public interface SimpleAction { void run(); }
+
+    public static class SliderSpec {
+        public final String label;
+        public final int min;
+        public final int max;
+        public int value;
+        public final String suffix;
+        public interface OnSlide { void onChanged(int value); }
+        public final OnSlide onSlide;
+
+        public SliderSpec(String label, int min, int max, int value, String suffix, OnSlide onSlide) {
+            this.label = label;
+            this.min = min;
+            this.max = max;
+            this.value = value;
+            this.suffix = suffix;
+            this.onSlide = onSlide;
+        }
+    }
+
+    private StudioFeatureDialogs() {
+    }
+
+    public static void showTextEditor(@NonNull Context ctx, @NonNull String initial,
+                                      @NonNull String title, @NonNull TextCallback cb) {
+        Dialog d = baseDialog(ctx);
+        LinearLayout root = whiteCard(ctx);
+        root.addView(dialogTitle(ctx, title));
+
+        EditText et = new EditText(ctx);
+        et.setText(initial);
+        et.setSelection(initial.length());
+        et.setHint("Type English or বাংলা text...");
+        et.setMinLines(3);
+        et.setMaxLines(6);
+        et.setGravity(Gravity.TOP | Gravity.START);
+        et.setPadding(dp(ctx, 12), dp(ctx, 12), dp(ctx, 12), dp(ctx, 12));
+        et.setBackgroundResource(R.drawable.bg_shape_cell);
+        et.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
+        LinearLayout.LayoutParams etLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        etLp.topMargin = dp(ctx, 12);
+        root.addView(et, etLp);
+
+        LinearLayout row = actionRow(ctx);
+        TextView btnClear = pillBtn(ctx, "Clear", false);
+        TextView btnCancel = pillBtn(ctx, ctx.getString(R.string.action_cancel), false);
+        TextView btnOk = pillBtn(ctx, ctx.getString(R.string.action_apply), true);
+        btnClear.setOnClickListener(v -> et.setText(""));
+        btnCancel.setOnClickListener(v -> d.dismiss());
+        btnOk.setOnClickListener(v -> {
+            String out = et.getText().toString();
+            d.dismiss();
+            cb.onText(out);
+        });
+        row.addView(btnClear, marginEnd(ctx, ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 42), 8));
+        row.addView(btnCancel, marginEnd(ctx, ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 42), 8));
+        row.addView(btnOk, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 42)));
+        root.addView(row);
+
+        showCard(d, ctx, root, 0.90f);
+    }
+
+    public static void showConfirmDialog(@NonNull Context ctx, @NonNull String title,
+                                         @NonNull String message, @NonNull String positiveLabel,
+                                         @NonNull SimpleAction onConfirm) {
+        Dialog d = baseDialog(ctx);
+        LinearLayout root = whiteCard(ctx);
+        root.addView(dialogTitle(ctx, title));
+
+        TextView msg = new TextView(ctx);
+        msg.setText(message);
+        msg.setTextSize(14);
+        msg.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary));
+        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        mLp.topMargin = dp(ctx, 10);
+        root.addView(msg, mLp);
+
+        LinearLayout row = actionRow(ctx);
+        TextView cancel = pillBtn(ctx, "CANCEL", false);
+        TextView ok = pillBtn(ctx, positiveLabel, true);
+        cancel.setOnClickListener(v -> d.dismiss());
+        ok.setOnClickListener(v -> { d.dismiss(); onConfirm.run(); });
+        row.addView(cancel, marginEnd(ctx, ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 42), 8));
+        row.addView(ok, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 42)));
+        root.addView(row);
+
+        showCard(d, ctx, root, 0.86f);
+    }
+
+    public static void showPositionDialog(@NonNull Context ctx, @NonNull LayerModel l,
+                                          @NonNull PositionCallback cb) {
+        Dialog d = baseDialog(ctx);
+        LinearLayout root = whiteCard(ctx);
+        root.addView(dialogTitle(ctx, "Position & Transform"));
+
+        EditText etX = numField(ctx, root, "Center X (px)", Math.round(l.x));
+        EditText etY = numField(ctx, root, "Center Y (px)", Math.round(l.y));
+        EditText etW = numField(ctx, root, "Width (px)", Math.round(l.width));
+        EditText etH = numField(ctx, root, "Height (px)", Math.round(l.height));
+        EditText etR = numField(ctx, root, "Rotation (°)", Math.round(l.rotation));
+
+        LinearLayout row = actionRow(ctx);
+        TextView cancel = pillBtn(ctx, ctx.getString(R.string.action_cancel), false);
+        TextView apply = pillBtn(ctx, ctx.getString(R.string.action_apply), true);
+        cancel.setOnClickListener(v -> d.dismiss());
+        apply.setOnClickListener(v -> {
+            float nx = parseFloat(etX.getText().toString(), l.x);
+            float ny = parseFloat(etY.getText().toString(), l.y);
+            float nw = Math.max(24f, Math.min(4000f, parseFloat(etW.getText().toString(), l.width)));
+            float nh = Math.max(24f, Math.min(4000f, parseFloat(etH.getText().toString(), l.height)));
+            float nr = parseFloat(etR.getText().toString(), l.rotation);
+            d.dismiss();
+            cb.onApply(nx, ny, nw, nh, nr);
+        });
+        row.addView(cancel, marginEnd(ctx, ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 42), 8));
+        row.addView(apply, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 42)));
+        root.addView(row);
+
+        showCard(d, ctx, root, 0.88f);
+    }
+
+    public static void showGridDialog(@NonNull Context ctx, boolean showGrid, int divisions,
+                                      boolean snap, @NonNull GridCallback cb) {
+        Dialog d = baseDialog(ctx);
+        LinearLayout root = whiteCard(ctx);
+        root.addView(dialogTitle(ctx, "Grid & Snap Guides"));
+
+        Switch swGrid = new Switch(ctx);
+        swGrid.setText("Show Grid Lines");
+        swGrid.setChecked(showGrid);
+        swGrid.setPadding(0, dp(ctx, 10), 0, dp(ctx, 6));
+        root.addView(swGrid);
+
+        Switch swSnap = new Switch(ctx);
+        swSnap.setText("Magnetic Center Snap");
+        swSnap.setChecked(snap);
+        swSnap.setPadding(0, dp(ctx, 6), 0, dp(ctx, 10));
+        root.addView(swSnap);
+
+        TextView tvDiv = label(ctx, "Divisions: " + divisions + " × " + divisions);
+        SeekBar seek = new SeekBar(ctx);
+        seek.setMax(10); // 2..12
+        seek.setProgress(Math.max(0, divisions - 2));
+        seek.setOnSeekBarChangeListener(new ColorPickerDialog.SimpleSeek(p ->
+                tvDiv.setText("Divisions: " + (p + 2) + " × " + (p + 2))));
+        root.addView(tvDiv);
+        root.addView(seek);
+
+        LinearLayout row = actionRow(ctx);
+        TextView apply = pillBtn(ctx, ctx.getString(R.string.action_apply), true);
+        apply.setOnClickListener(v -> {
+            d.dismiss();
+            cb.onApply(swGrid.isChecked(), seek.getProgress() + 2, swSnap.isChecked());
+        });
+        row.addView(apply, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 42)));
+        root.addView(row);
+
+        showCard(d, ctx, root, 0.86f);
+    }
+
+    public static void showMaskDialog(@NonNull Context ctx, String currentMask, boolean currentInvert,
+                                      @NonNull MaskCallback cb) {
+        Dialog d = baseDialog(ctx);
+        LinearLayout root = bottomSheetCard(ctx);
+        root.addView(dialogTitle(ctx, "Mask Shape"));
+
+        CheckBox cbInv = new CheckBox(ctx);
+        cbInv.setText("Invert Mask (cut out center)");
+        cbInv.setChecked(currentInvert);
+        cbInv.setPadding(0, dp(ctx, 4), 0, dp(ctx, 4));
+        root.addView(cbInv);
+
+        String[] keys = {
+                ImageAdjustments.MASK_NONE, ImageAdjustments.MASK_CIRCLE,
+                ImageAdjustments.MASK_ROUNDED, ImageAdjustments.MASK_RECT,
+                ImageAdjustments.MASK_STAR, ImageAdjustments.MASK_HEART,
+                ImageAdjustments.MASK_HEXAGON
+        };
+        String[] labels = {"None", "Circle", "Rounded", "Square", "Star", "Heart", "Hexagon"};
+
+        AppThemeManager.StudioTheme theme = AppThemeManager.getCurrent(ctx);
+        GridLayout grid = new GridLayout(ctx);
+        grid.setColumnCount(4);
+        for (int i = 0; i < keys.length; i++) {
+            String key = keys[i];
+            TextView chip = new TextView(ctx);
+            chip.setText(labels[i]);
+            chip.setGravity(Gravity.CENTER);
+            chip.setTextSize(11.5f);
+            chip.setTypeface(null, Typeface.BOLD);
+            boolean active = key.equals(currentMask);
+            chip.setBackground(AppThemeManager.createRoundedPill(
+                    active ? theme.accentSoft : 0xFFF3F5F8,
+                    active ? theme.accent : 0xFFE5E8EE, dp(ctx, 10), active ? 0 : dp(ctx, 1)));
+            chip.setTextColor(active ? theme.accent : ContextCompat.getColor(ctx, R.color.text_primary));
+            GridLayout.LayoutParams glp = new GridLayout.LayoutParams();
+            glp.width = 0;
+            glp.height = dp(ctx, 36);
+            glp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+            glp.setMargins(dp(ctx, 3), dp(ctx, 3), dp(ctx, 3), dp(ctx, 3));
+            chip.setLayoutParams(glp);
+            chip.setOnClickListener(v -> {
+                d.dismiss();
+                cb.onSelect(key, cbInv.isChecked());
+            });
+            grid.addView(chip);
+        }
+        root.addView(grid);
+        showBottomSheetCard(d, ctx, root);
+    }
+
+    public static void showFilterDialog(@NonNull Context ctx, String currentFilter,
+                                        @NonNull FilterCallback cb) {
+        Dialog d = baseDialog(ctx);
+        LinearLayout root = bottomSheetCard(ctx);
+        root.addView(dialogTitle(ctx, "Color Filters"));
+
+        String[] keys = {
+                ImageAdjustments.FILTER_NONE, ImageAdjustments.FILTER_GRAYSCALE,
+                ImageAdjustments.FILTER_SEPIA, ImageAdjustments.FILTER_VINTAGE,
+                ImageAdjustments.FILTER_WARM, ImageAdjustments.FILTER_COOL,
+                ImageAdjustments.FILTER_FADE, ImageAdjustments.FILTER_VIBRANT,
+                ImageAdjustments.FILTER_DRAMATIC, ImageAdjustments.FILTER_FILM,
+                ImageAdjustments.FILTER_INVERT
+        };
+        String[] labels = {
+                "Original", "B&W", "Sepia", "Vintage", "Warm", "Cool",
+                "Fade", "Vibrant", "Dramatic", "Film", "Invert"
+        };
+
+        AppThemeManager.StudioTheme theme = AppThemeManager.getCurrent(ctx);
+        GridLayout grid = new GridLayout(ctx);
+        grid.setColumnCount(4);
+        LinearLayout.LayoutParams gridLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        gridLp.topMargin = dp(ctx, 6);
+        for (int i = 0; i < keys.length; i++) {
+            String key = keys[i];
+            TextView chip = new TextView(ctx);
+            chip.setText(labels[i]);
+            chip.setGravity(Gravity.CENTER);
+            chip.setTextSize(11.5f);
+            chip.setTypeface(null, Typeface.BOLD);
+            boolean active = key.equals(currentFilter);
+            chip.setBackground(AppThemeManager.createRoundedPill(
+                    active ? theme.accentSoft : 0xFFF3F5F8,
+                    active ? theme.accent : 0xFFE5E8EE, dp(ctx, 10), active ? 0 : dp(ctx, 1)));
+            chip.setTextColor(active ? theme.accent : ContextCompat.getColor(ctx, R.color.text_primary));
+            GridLayout.LayoutParams glp = new GridLayout.LayoutParams();
+            glp.width = 0;
+            glp.height = dp(ctx, 36);
+            glp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+            glp.setMargins(dp(ctx, 3), dp(ctx, 3), dp(ctx, 3), dp(ctx, 3));
+            chip.setLayoutParams(glp);
+            chip.setOnClickListener(v -> {
+                d.dismiss();
+                cb.onSelect(key, 100f);
+            });
+            grid.addView(chip);
+        }
+        root.addView(grid, gridLp);
+        showBottomSheetCard(d, ctx, root);
+    }
+
+    public static void showTextureDialog(@NonNull Context ctx, @NonNull TextureCallback cb) {
+        Dialog d = baseDialog(ctx);
+        LinearLayout root = whiteCard(ctx);
+        root.addView(dialogTitle(ctx, "Texture Fill"));
+
+        TextView btnGallery = pillBtn(ctx, "+ Pick Texture from Gallery", false);
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 42));
+        glp.topMargin = dp(ctx, 10);
+        glp.bottomMargin = dp(ctx, 8);
+        btnGallery.setBackgroundResource(R.drawable.bg_pill_accent_soft);
+        btnGallery.setTextColor(ContextCompat.getColor(ctx, R.color.accent_primary));
+        btnGallery.setOnClickListener(v -> {
+            d.dismiss();
+            cb.onRequestGalleryTexture();
+        });
+        root.addView(btnGallery, glp);
+
+        GridLayout grid = new GridLayout(ctx);
+        grid.setColumnCount(3);
+        for (String id : AssetUtils.BUILTIN_TEXTURES) {
+            LinearLayout cell = new LinearLayout(ctx);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setGravity(Gravity.CENTER);
+            cell.setPadding(dp(ctx, 6), dp(ctx, 6), dp(ctx, 6), dp(ctx, 6));
+            cell.setBackgroundResource(R.drawable.bg_shape_cell);
+            ImageView iv = new ImageView(ctx);
+            Bitmap bmp = AssetUtils.getBuiltinTexture(id);
+            if (bmp != null) iv.setImageBitmap(bmp);
+            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            cell.addView(iv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 44)));
+            TextView tv = new TextView(ctx);
+            tv.setText(AssetUtils.getTextureLabel(id));
+            tv.setTextSize(11);
+            tv.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
+            cell.addView(tv);
+
+            GridLayout.LayoutParams clp = new GridLayout.LayoutParams();
+            clp.width = 0;
+            clp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+            clp.setMargins(dp(ctx, 4), dp(ctx, 4), dp(ctx, 4), dp(ctx, 4));
+            cell.setLayoutParams(clp);
+            cell.setOnClickListener(v -> {
+                d.dismiss();
+                cb.onBuiltinSelected(id);
+            });
+            grid.addView(cell);
+        }
+        root.addView(grid);
+
+        LinearLayout row = actionRow(ctx);
+        TextView btnClear = pillBtn(ctx, "Remove Texture", false);
+        btnClear.setOnClickListener(v -> { d.dismiss(); cb.onClear(); });
+        row.addView(btnClear, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 42)));
+        root.addView(row);
+
+        showCard(d, ctx, root, 0.90f);
+    }
+
+    public static void showStickerDialog(@NonNull Context ctx, @NonNull StickerCallback cb) {
+        Dialog d = baseDialog(ctx);
+        LinearLayout root = whiteCard(ctx);
+        root.addView(dialogTitle(ctx, "Stickers Studio"));
+
+        TextView btnImport = pillBtn(ctx, "+ Import PNG Sticker", false);
+        btnImport.setBackgroundResource(R.drawable.bg_pill_accent_soft);
+        btnImport.setTextColor(ContextCompat.getColor(ctx, R.color.accent_primary));
+        LinearLayout.LayoutParams impLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 42));
+        impLp.topMargin = dp(ctx, 10);
+        impLp.bottomMargin = dp(ctx, 8);
+        btnImport.setOnClickListener(v -> { d.dismiss(); cb.onRequestCustomSticker(); });
+        root.addView(btnImport, impLp);
+
+        String[] stickers = {
+                "✨", "🔥", "⭐", "❤️", "👑", "🎉",
+                "🚀", "💎", "🎯", "⚡", "🌙", "☀️",
+                "🎨", "📸", "🎬", "🎵", "🏆", "💯",
+                "✅", "📌", "💡", "🦋", "🌸", "🍀"
+        };
+        ScrollView scroll = new ScrollView(ctx);
+        GridLayout grid = new GridLayout(ctx);
+        grid.setColumnCount(4);
+        for (String emo : stickers) {
+            TextView tv = new TextView(ctx);
+            tv.setText(emo);
+            tv.setTextSize(28);
+            tv.setGravity(Gravity.CENTER);
+            tv.setBackgroundResource(R.drawable.bg_shape_cell);
+            GridLayout.LayoutParams glp = new GridLayout.LayoutParams();
+            glp.width = 0;
+            glp.height = dp(ctx, 58);
+            glp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+            glp.setMargins(dp(ctx, 4), dp(ctx, 4), dp(ctx, 4), dp(ctx, 4));
+            tv.setLayoutParams(glp);
+            tv.setOnClickListener(v -> {
+                d.dismiss();
+                cb.onEmojiSelected(emo, "Sticker " + emo);
+            });
+            grid.addView(tv);
+        }
+        scroll.addView(grid);
+        root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 270)));
+        showCard(d, ctx, root, 0.90f);
+    }
+
+    public static void showBackgroundDialog(@NonNull Context ctx, ProjectModel project,
+                                            @NonNull BackgroundCallback cb) {
+        Dialog d = baseDialog(ctx);
+        LinearLayout root = whiteCard(ctx);
+        root.addView(dialogTitle(ctx, "Canvas Background"));
+        root.addView(menuChoice(ctx, "Transparent (Checkerboard)", ProjectModel.BG_TRANSPARENT.equals(project.backgroundType),
+                () -> { d.dismiss(); cb.onTransparent(); }));
+        root.addView(menuChoice(ctx, "Solid Color", ProjectModel.BG_SOLID.equals(project.backgroundType),
+                () -> { d.dismiss(); cb.onSolid(); }));
+        root.addView(menuChoice(ctx, "Gradient Color", ProjectModel.BG_GRADIENT.equals(project.backgroundType),
+                () -> { d.dismiss(); cb.onGradient(); }));
+        root.addView(menuChoice(ctx, "Image from Gallery", ProjectModel.BG_IMAGE.equals(project.backgroundType),
+                () -> { d.dismiss(); cb.onImage(); }));
+        showCard(d, ctx, root, 0.86f);
+    }
+
+    public static void showMyProjectsDialog(@NonNull Context ctx,
+                                            @NonNull ProjectSelectCallback cb) {
+        Dialog d = baseDialog(ctx);
+        LinearLayout root = whiteCard(ctx);
+        root.addView(dialogTitle(ctx, "My Projects (.Pixprj)"));
+
+        List<ProjectManager.SavedProjectInfo> items = ProjectManager.listInternalProjects(ctx);
+        if (items.isEmpty()) {
+            TextView empty = new TextView(ctx);
+            empty.setText("No saved projects yet.\nTap Save → Save as Project to store your design.");
+            empty.setGravity(Gravity.CENTER);
+            empty.setPadding(dp(ctx, 16), dp(ctx, 28), dp(ctx, 16), dp(ctx, 28));
+            empty.setTextColor(ContextCompat.getColor(ctx, R.color.text_tertiary));
+            root.addView(empty);
+        } else {
+            ScrollView scroll = new ScrollView(ctx);
+            LinearLayout list = new LinearLayout(ctx);
+            list.setOrientation(LinearLayout.VERTICAL);
+            SimpleDateFormat sdf = new SimpleDateFormat("dd MMM, HH:mm", Locale.US);
+            for (ProjectManager.SavedProjectInfo info : items) {
+                LinearLayout row = new LinearLayout(ctx);
+                row.setOrientation(LinearLayout.VERTICAL);
+                row.setPadding(dp(ctx, 12), dp(ctx, 12), dp(ctx, 12), dp(ctx, 12));
+                row.setBackgroundResource(R.drawable.bg_card_rounded);
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                rlp.topMargin = dp(ctx, 8);
+                row.setLayoutParams(rlp);
+
+                TextView name = new TextView(ctx);
+                name.setText(info.displayName);
+                name.setTextSize(14);
+                name.setTypeface(null, Typeface.BOLD);
+                name.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
+                row.addView(name);
+
+                TextView meta = new TextView(ctx);
+                meta.setText(sdf.format(new Date(info.lastModified)) + " • " + (info.sizeBytes / 1024) + " KB");
+                meta.setTextSize(11);
+                meta.setTextColor(ContextCompat.getColor(ctx, R.color.text_tertiary));
+                row.addView(meta);
+
+                row.setOnClickListener(v -> { d.dismiss(); cb.onSelect(info); });
+                list.addView(row);
+            }
+            scroll.addView(list);
+            root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 280)));
+        }
+
+        LinearLayout row = actionRow(ctx);
+        TextView close = pillBtn(ctx, ctx.getString(R.string.action_close), false);
+        close.setOnClickListener(v -> d.dismiss());
+        row.addView(close, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 42)));
+        root.addView(row);
+        showCard(d, ctx, root, 0.90f);
+    }
+
+    /** Multi-slider live property dialog docked cleanly at the bottom with zero dim scrim and -/+ steppers. */
+    public static void showSlidersDialog(@NonNull Context ctx, @NonNull String title,
+                                         boolean showToggle, boolean initialEnabled,
+                                         String colorBtnLabel, SimpleAction onColorClick,
+                                         @NonNull List<SliderSpec> sliders,
+                                         java.util.function.Consumer<Boolean> onToggle,
+                                         @NonNull SimpleAction onApply,
+                                         @NonNull SimpleAction onCancel) {
+        Dialog d = baseDialog(ctx);
+        d.setCancelable(true);
+        AppThemeManager.StudioTheme theme = AppThemeManager.getCurrent(ctx);
+        ColorStateList accentList = ColorStateList.valueOf(theme.accent);
+        LinearLayout root = bottomSheetCard(ctx);
+
+        // Compact header row with Title + optional inline toggle
+        LinearLayout header = new LinearLayout(ctx);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView tvTitle = dialogTitle(ctx, title);
+        tvTitle.setTextSize(15);
+        header.addView(tvTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        if (showToggle) {
+            Switch sw = new Switch(ctx);
+            sw.setChecked(initialEnabled);
+            sw.setOnCheckedChangeListener((b, isChecked) -> {
+                if (onToggle != null) onToggle.accept(isChecked);
+            });
+            header.addView(sw);
+        }
+        root.addView(header);
+
+        if (colorBtnLabel != null && onColorClick != null) {
+            TextView cbBtn = pillBtn(ctx, colorBtnLabel, false);
+            cbBtn.setBackground(AppThemeManager.createRoundedPill(theme.accentSoft, theme.accent, dp(ctx, 10), 0));
+            cbBtn.setTextColor(theme.accent);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 34));
+            lp.topMargin = dp(ctx, 6);
+            lp.bottomMargin = dp(ctx, 2);
+            cbBtn.setOnClickListener(v -> onColorClick.run());
+            root.addView(cbBtn, lp);
+        }
+
+        for (SliderSpec spec : sliders) {
+            TextView tv = label(ctx, spec.label + ": " + spec.value + spec.suffix);
+            LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            tvLp.topMargin = dp(ctx, 6);
+            tv.setTextSize(11.5f);
+            tv.setTypeface(null, Typeface.BOLD);
+            root.addView(tv, tvLp);
+
+            LinearLayout sliderRow = new LinearLayout(ctx);
+            sliderRow.setOrientation(LinearLayout.HORIZONTAL);
+            sliderRow.setGravity(Gravity.CENTER_VERTICAL);
+
+            TextView btnMinus = stepBtn(ctx, "−");
+            SeekBar seek = new SeekBar(ctx);
+            seek.setMax(Math.max(1, spec.max - spec.min));
+            seek.setProgress(Math.max(0, Math.min(seek.getMax(), spec.value - spec.min)));
+            seek.setProgressTintList(accentList);
+            seek.setThumbTintList(accentList);
+            TextView btnPlus = stepBtn(ctx, "+");
+
+            Runnable applyStep = () -> {
+                int val = spec.min + seek.getProgress();
+                spec.value = val;
+                tv.setText(spec.label + ": " + val + spec.suffix);
+                spec.onSlide.onChanged(val);
+            };
+            seek.setOnSeekBarChangeListener(new ColorPickerDialog.SimpleSeek(p -> applyStep.run()));
+            btnMinus.setOnClickListener(v -> {
+                int next = Math.max(0, seek.getProgress() - 1);
+                seek.setProgress(next);
+                applyStep.run();
+            });
+            btnPlus.setOnClickListener(v -> {
+                int next = Math.min(seek.getMax(), seek.getProgress() + 1);
+                seek.setProgress(next);
+                applyStep.run();
+            });
+
+            sliderRow.addView(btnMinus, new LinearLayout.LayoutParams(dp(ctx, 34), dp(ctx, 32)));
+            LinearLayout.LayoutParams skLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            skLp.leftMargin = dp(ctx, 4);
+            skLp.rightMargin = dp(ctx, 4);
+            sliderRow.addView(seek, skLp);
+            sliderRow.addView(btnPlus, new LinearLayout.LayoutParams(dp(ctx, 34), dp(ctx, 32)));
+            root.addView(sliderRow);
+        }
+
+        LinearLayout row = actionRow(ctx);
+        ((LinearLayout.LayoutParams) row.getLayoutParams()).topMargin = dp(ctx, 10);
+        TextView cancel = pillBtn(ctx, ctx.getString(R.string.action_cancel), false);
+        TextView apply = pillBtn(ctx, ctx.getString(R.string.action_apply), true);
+        apply.setBackground(AppThemeManager.createRoundedPill(theme.accent, theme.accent, dp(ctx, 12), 0));
+        cancel.setOnClickListener(v -> { d.dismiss(); onCancel.run(); });
+        apply.setOnClickListener(v -> { d.dismiss(); onApply.run(); });
+        row.addView(cancel, marginEnd(ctx, ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 36), 8));
+        row.addView(apply, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 36)));
+        root.addView(row);
+
+        d.setOnCancelListener(di -> onCancel.run());
+        showBottomSheetCard(d, ctx, root);
+    }
+
+    private static TextView stepBtn(Context ctx, String symbol) {
+        TextView tv = new TextView(ctx);
+        tv.setText(symbol);
+        tv.setGravity(Gravity.CENTER);
+        tv.setTextSize(17);
+        tv.setTypeface(null, Typeface.BOLD);
+        tv.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
+        tv.setBackground(AppThemeManager.createRoundedPill(0xFFF3F5F8, 0xFFE2E6EE, dp(ctx, 9), dp(ctx, 1)));
+        return tv;
+    }
+
+    private static View menuChoice(Context ctx, String text, boolean active, SimpleAction action) {
+        TextView tv = new TextView(ctx);
+        tv.setText(text);
+        tv.setGravity(Gravity.CENTER_VERTICAL);
+        tv.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12));
+        tv.setTextSize(14);
+        tv.setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
+        tv.setBackgroundResource(active ? R.drawable.bg_card_selected : R.drawable.bg_card_rounded);
+        tv.setTextColor(ContextCompat.getColor(ctx, active ? R.color.accent_primary : R.color.text_primary));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(ctx, 8);
+        tv.setLayoutParams(lp);
+        tv.setOnClickListener(v -> action.run());
+        return tv;
+    }
+
+    private static EditText numField(Context ctx, LinearLayout parent, String hint, int val) {
+        parent.addView(label(ctx, hint));
+        EditText et = new EditText(ctx);
+        et.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        et.setText(String.valueOf(val));
+        et.setSingleLine(true);
+        et.setPadding(dp(ctx, 10), dp(ctx, 8), dp(ctx, 10), dp(ctx, 8));
+        et.setBackgroundResource(R.drawable.bg_shape_cell);
+        parent.addView(et);
+        return et;
+    }
+
+    private static Dialog baseDialog(Context ctx) {
+        Dialog d = new Dialog(ctx);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        return d;
+    }
+
+    private static LinearLayout whiteCard(Context ctx) {
+        LinearLayout ll = new LinearLayout(ctx);
+        ll.setOrientation(LinearLayout.VERTICAL);
+        ll.setBackgroundResource(R.drawable.bg_card_rounded);
+        int p = dp(ctx, 18);
+        ll.setPadding(p, p, p, p);
+        return ll;
+    }
+
+    private static TextView dialogTitle(Context ctx, String t) {
+        TextView tv = new TextView(ctx);
+        tv.setText(t);
+        tv.setTextSize(17);
+        tv.setTypeface(null, Typeface.BOLD);
+        tv.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
+        return tv;
+    }
+
+    private static TextView label(Context ctx, String t) {
+        TextView tv = new TextView(ctx);
+        tv.setText(t);
+        tv.setTextSize(12);
+        tv.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(ctx, 10);
+        tv.setLayoutParams(lp);
+        return tv;
+    }
+
+    private static LinearLayout actionRow(Context ctx) {
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.END);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(ctx, 14);
+        row.setLayoutParams(lp);
+        return row;
+    }
+
+    private static TextView pillBtn(Context ctx, String t, boolean primary) {
+        TextView tv = new TextView(ctx);
+        tv.setText(t);
+        tv.setGravity(Gravity.CENTER);
+        tv.setTextSize(12.5f);
+        tv.setTypeface(null, Typeface.BOLD);
+        tv.setPadding(dp(ctx, 16), 0, dp(ctx, 16), 0);
+        tv.setBackgroundResource(primary ? R.drawable.bg_pill_primary : R.drawable.bg_pill_subtle);
+        tv.setTextColor(ContextCompat.getColor(ctx, primary ? R.color.text_on_accent : R.color.text_primary));
+        return tv;
+    }
+
+    private static LinearLayout.LayoutParams marginEnd(Context ctx, int w, int h, int endDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, h);
+        lp.rightMargin = dp(ctx, endDp);
+        return lp;
+    }
+
+    private static LinearLayout bottomSheetCard(Context ctx) {
+        AppThemeManager.StudioTheme theme = AppThemeManager.getCurrent(ctx);
+        LinearLayout ll = new LinearLayout(ctx);
+        ll.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(theme.surfacePrimary);
+        float r = dp(ctx, 20);
+        bg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        bg.setStroke(dp(ctx, 1), theme.divider);
+        ll.setBackground(bg);
+        ll.setElevation(dp(ctx, 14));
+        ll.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 14));
+        return ll;
+    }
+
+    private static void showBottomSheetCard(Dialog d, Context ctx, View root) {
+        d.setContentView(root);
+        Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            w.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            w.setDimAmount(0f);
+            w.setGravity(Gravity.BOTTOM);
+            w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
+        }
+        d.show();
+    }
+
+    private static void showCard(Dialog d, Context ctx, View root, float fraction) {
+        d.setContentView(root);
+        Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            int tw = Math.min(dp(ctx, 430), Math.round(ctx.getResources().getDisplayMetrics().widthPixels * fraction));
+            w.setLayout(tw, WindowManager.LayoutParams.WRAP_CONTENT);
+        }
+        d.show();
+    }
+
+    private static float parseFloat(String s, float fallback) {
+        try { return Float.parseFloat(s.trim()); } catch (Exception e) { return fallback; }
+    }
+
+    private static int dp(Context ctx, int v) {
+        return Math.round(v * ctx.getResources().getDisplayMetrics().density);
+    }
+}

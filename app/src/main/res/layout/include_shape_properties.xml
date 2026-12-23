@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/shapePropsRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/surface_primary"
+    android:orientation="vertical"
+    android:paddingStart="12dp"
+    android:paddingTop="6dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="6dp">
+
+    <!-- Compact Header Row: Shape Chip + Title + Cancel/Confirm -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/btnOpenShapePickerFromProps"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_shape_cell"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:id="@+id/imgActiveShapePreview"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/shape_picker_title"
+                android:src="@drawable/shape_rect" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:text="Shape Customize"
+                android:textColor="@color/text_primary"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtRadiusValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/shape_props_radius"
+                android:textColor="@color/text_secondary"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnShapeNoFill"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_pill_subtle"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingStart="9dp"
+            android:paddingEnd="9dp"
+            android:text="0% Fill"
+            android:textColor="@color/text_primary"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnShapePropsCancel"
+            style="@style/Lumina.TopIconButton"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:padding="9dp"
+            android:contentDescription="@string/action_cancel"
+            android:src="@drawable/ic_close" />
+
+        <ImageButton
+            android:id="@+id/btnShapePropsApply"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_pill_accent_soft"
+            android:contentDescription="@string/action_apply"
+            android:padding="9dp"
+            android:src="@drawable/ic_check"
+            app:tint="@color/accent_primary" />
+    </LinearLayout>
+
+    <!-- Corner Radius Slider Row with -/+ -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="30dp"
+        android:layout_marginTop="2dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="46dp"
+            android:layout_height="wrap_content"
+            android:text="Radius"
+            android:textColor="@color/text_secondary"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnRadiusMinus"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_toolbar_icon_ripple"
+            android:contentDescription="@string/tool_radius"
+            android:padding="7dp"
+            android:src="@drawable/ic_minus"
+            app:tint="@color/text_primary" />
+
+        <SeekBar
+            android:id="@+id/seekShapeRadius"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:max="100"
+            android:progress="18"
+            android:progressTint="@color/accent_primary"
+            android:thumbTint="@color/accent_primary" />
+
+        <ImageButton
+            android:id="@+id/btnRadiusPlus"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_toolbar_icon_ripple"
+            android:contentDescription="@string/tool_radius"
+            android:padding="7dp"
+            android:src="@drawable/ic_add"
+            app:tint="@color/text_primary" />
+    </LinearLayout>
+
+    <!-- Fill Opacity Slider with -/+ (0% = Hollow / Outline Only) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="30dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/txtFillOpacityValue"
+            android:layout_width="58dp"
+            android:layout_height="wrap_content"
+            android:text="Fill: 100%"
+            android:textColor="@color/text_secondary"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnFillOpacityMinus"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_toolbar_icon_ripple"
+            android:contentDescription="Decrease fill opacity"
+            android:padding="7dp"
+            android:src="@drawable/ic_minus"
+            app:tint="@color/text_primary" />
+
+        <SeekBar
+            android:id="@+id/seekShapeFillOpacity"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:max="100"
+            android:progress="100"
+            android:progressTint="@color/accent_primary"
+            android:thumbTint="@color/accent_primary" />
+
+        <ImageButton
+            android:id="@+id/btnFillOpacityPlus"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_toolbar_icon_ripple"
+            android:contentDescription="Increase fill opacity"
+            android:padding="7dp"
+            android:src="@drawable/ic_add"
+            app:tint="@color/text_primary" />
+    </LinearLayout>
+
+    <!-- Stroke Width Slider with -/+ -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="30dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/txtStrokeWidthValue"
+            android:layout_width="58dp"
+            android:layout_height="wrap_content"
+            android:text="Stroke: 0"
+            android:textColor="@color/text_secondary"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnStrokeWidthMinus"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_toolbar_icon_ripple"
+            android:contentDescription="Decrease stroke width"
+            android:padding="7dp"
+            android:src="@drawable/ic_minus"
+            app:tint="@color/text_primary" />
+
+        <SeekBar
+            android:id="@+id/seekShapeStrokeWidth"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:max="40"
+            android:progress="0"
+            android:progressTint="@color/accent_primary"
+            android:thumbTint="@color/accent_primary" />
+
+        <ImageButton
+            android:id="@+id/btnStrokeWidthPlus"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_toolbar_icon_ripple"
+            android:contentDescription="Increase stroke width"
+            android:padding="7dp"
+            android:src="@drawable/ic_add"
+            app:tint="@color/text_primary" />
+    </LinearLayout>
+
+    <!-- Quick Fill Color Swatches (Deep + Normal + Custom) -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/rowShapeFillSwatches"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="36dp"
+                android:layout_height="wrap_content"
+                android:text="Fill"
+                android:textColor="@color/text_secondary"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+
+            <View android:id="@+id/swatchShapeWhite" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="5dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_white" />
+            <View android:id="@+id/swatchShapeBlack" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="5dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_primary" android:backgroundTint="#000000" />
+            <View android:id="@+id/swatchShapeInk" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="5dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_primary" android:backgroundTint="#181C24" />
+            <View android:id="@+id/swatchShapeDeepNavy" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="5dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_primary" android:backgroundTint="#0F2C59" />
+            <View android:id="@+id/swatchShapeCobalt" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="5dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_primary" android:backgroundTint="#2563EB" />
+            <View android:id="@+id/swatchShapeDeepRed" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="5dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_primary" android:backgroundTint="#7F1D1D" />
+            <View android:id="@+id/swatchShapeRose" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="5dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_primary" android:backgroundTint="#E11D48" />
+            <View android:id="@+id/swatchShapeDeepGreen" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="5dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_primary" android:backgroundTint="#064E3B" />
+            <View android:id="@+id/swatchShapeTeal" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="5dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_primary" android:backgroundTint="#0D9488" />
+            <View android:id="@+id/swatchShapeDeepPurple" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="5dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_primary" android:backgroundTint="#4C1D95" />
+            <View android:id="@+id/swatchShapeAmber" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="6dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_primary" android:backgroundTint="#D97706" />
+
+            <TextView
+                android:id="@+id/btnShapePickFillColor"
+                android:layout_width="wrap_content"
+                android:layout_height="26dp"
+                android:background="@drawable/bg_pill_accent_soft"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
+                android:text="+ Color"
+                android:textColor="@color/accent_primary"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- Stroke Color Swatches + Style Row (Single compact scrollable row) -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="36dp"
+                android:layout_height="wrap_content"
+                android:text="Line"
+                android:textColor="@color/text_secondary"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+
+            <View android:id="@+id/swatchStrokeBlack" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="5dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_primary" android:backgroundTint="#000000" />
+            <View android:id="@+id/swatchStrokeWhite" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="5dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_white" />
+            <View android:id="@+id/swatchStrokeNavy" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="5dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_primary" android:backgroundTint="#0F2C59" />
+            <View android:id="@+id/swatchStrokeRed" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="5dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_primary" android:backgroundTint="#991B1B" />
+            <View android:id="@+id/swatchStrokeGreen" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="5dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_primary" android:backgroundTint="#065F46" />
+            <View android:id="@+id/swatchStrokeGold" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="6dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_pill_primary" android:backgroundTint="#B45309" />
+
+            <TextView
+                android:id="@+id/btnShapePickStrokeColor"
+                android:layout_width="wrap_content"
+                android:layout_height="24dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_pill_subtle"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="+ Color"
+                android:textColor="@color/text_primary"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnStrokeSolid"
+                android:layout_width="wrap_content"
+                android:layout_height="24dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_pill_accent_soft"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
+                android:text="Solid"
+                android:textColor="@color/accent_primary"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnStrokeDash"
+                android:layout_width="wrap_content"
+                android:layout_height="24dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_pill_subtle"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
+                android:text="Dash"
+                android:textColor="@color/text_primary"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnStrokeDot"
+                android:layout_width="wrap_content"
+                android:layout_height="24dp"
+                android:background="@drawable/bg_pill_subtle"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
+                android:text="Dot"
+                android:textColor="@color/text_primary"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </HorizontalScrollView>
+</LinearLayout>

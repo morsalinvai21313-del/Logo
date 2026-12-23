@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lumina</string>
+    <string name="brand_studio_name">Lumina Studio</string>
+    <string name="phase_badge">Studio</string>
+
+    <!-- Top Toolbar Actions -->
+    <string name="action_add">Add</string>
+    <string name="action_save">Save</string>
+    <string name="action_share">Share</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_redo">Redo</string>
+    <string name="action_zoom">Zoom</string>
+    <string name="action_grid">Grid</string>
+    <string name="action_layers">Layers</string>
+    <string name="action_more">More options</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_done">Done</string>
+    <string name="action_close">Close</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_exit_fullscreen">Exit fullscreen</string>
+
+    <!-- Canvas -->
+    <string name="canvas_default_dimensions">1080 × 1080 px</string>
+    <string name="canvas_zoom_default">100%</string>
+    <string name="canvas_empty_title">Blank Canvas</string>
+    <string name="canvas_empty_subtitle">Tap + to add text, shapes, photos, or draw</string>
+    <string name="canvas_size_label">Canvas size</string>
+    <string name="canvas_size_title">Image Size</string>
+    <string name="canvas_custom_width">Width (px)</string>
+    <string name="canvas_custom_height">Height (px)</string>
+    <string name="canvas_preset_square">Square</string>
+    <string name="canvas_preset_portrait">Portrait</string>
+    <string name="canvas_preset_story">Story</string>
+    <string name="canvas_preset_landscape">Landscape</string>
+    <string name="canvas_preset_banner">Banner</string>
+    <string name="canvas_preset_post">Social Post</string>
+
+    <!-- Bottom Navigation (5 Categories) -->
+    <string name="nav_design">Design</string>
+    <string name="nav_text">Text</string>
+    <string name="nav_shapes">Shapes</string>
+    <string name="nav_image">Image</string>
+    <string name="nav_effects">Effects</string>
+
+    <!-- Design / Presets Panel -->
+    <string name="preset_my_projects">My Projects</string>
+    <string name="preset_blank">Blank</string>
+    <string name="preset_default">Default</string>
+    <string name="preset_minimal">Minimal</string>
+    <string name="preset_editorial">Editorial</string>
+    <string name="preset_monochrome">Mono</string>
+    <string name="preset_poster">Poster</string>
+    <string name="preset_social">Social</string>
+    <string name="preset_sample_thin">THIN</string>
+    <string name="preset_sample_bold">BOLD</string>
+    <string name="preset_sample_clean">Clean</string>
+
+    <!-- Text Studio -->
+    <string name="tool_edit">Edit</string>
+    <string name="tool_font">Font</string>
+    <string name="tool_text_size">Text Size</string>
+    <string name="tool_color">Color</string>
+    <string name="tool_bg_color">Background</string>
+    <string name="tool_padding">Padding</string>
+    <string name="tool_texture">Texture</string>
+    <string name="tool_opacity">Opacity</string>
+    <string name="tool_shadow">Shadow</string>
+    <string name="tool_inner_shadow">Inner Shadow</string>
+    <string name="tool_stroke">Stroke</string>
+    <string name="tool_emboss">Emboss</string>
+    <string name="tool_alignment">Alignment</string>
+    <string name="tool_relative_position">Rel. Position</string>
+    <string name="tool_curve">Curve</string>
+    <string name="tool_spacing">Spacing</string>
+    <string name="tool_line_spacing">Line Space</string>
+    <string name="tool_style">Style</string>
+    <string name="tool_mask">Mask</string>
+    <string name="tool_perspective">Perspective</string>
+    <string name="tool_3d_rotate">3D Rotate</string>
+    <string name="tool_3d_text">3D Text</string>
+    <string name="tool_reflection">Reflection</string>
+
+    <!-- Object Control Toolbar -->
+    <string name="obj_edit">Edit</string>
+    <string name="obj_delete">Delete</string>
+    <string name="obj_copy">Copy</string>
+    <string name="obj_to_front">To Front</string>
+    <string name="obj_to_back">To Back</string>
+    <string name="obj_position">Position</string>
+    <string name="obj_selected_badge">Selected</string>
+    <string name="obj_preview_text_label">Headline Text</string>
+    <string name="obj_preview_shape_label">Rounded Card</string>
+    <string name="obj_preview_image_label">Sample Photo</string>
+
+    <!-- Shape Studio -->
+    <string name="tool_shapes">Shapes</string>
+    <string name="tool_stickers">Stickers</string>
+    <string name="tool_draw">Draw</string>
+    <string name="tool_bezier">Bezier</string>
+    <string name="tool_arrow">Arrow</string>
+    <string name="tool_radius">Radius</string>
+    <string name="tool_fill">Fill Color</string>
+    <string name="tool_3d_shape">3D Shape</string>
+    <string name="shape_picker_title">Shapes Studio</string>
+    <string name="shape_picker_subtitle">Choose a vector shape to preview</string>
+    <string name="shape_rectangle">Rectangle</string>
+    <string name="shape_circle">Circle</string>
+    <string name="shape_semicircle">Semicircle</string>
+    <string name="shape_triangle">Triangle</string>
+    <string name="shape_right_triangle">Right Tri</string>
+    <string name="shape_star">Star</string>
+    <string name="shape_heart">Heart</string>
+    <string name="shape_lightning">Bolt</string>
+    <string name="shape_diamond">Diamond</string>
+    <string name="shape_pentagon">Pentagon</string>
+    <string name="shape_hexagon">Hexagon</string>
+    <string name="shape_octagon">Octagon</string>
+    <string name="shape_arrow_right">Arrow</string>
+    <string name="shape_arrow_double">Bi-Arrow</string>
+    <string name="shape_arrow_down">Down</string>
+    <string name="shape_speech_rect">Bubble Rect</string>
+    <string name="shape_speech_round">Bubble</string>
+    <string name="shape_thought">Thought</string>
+    <string name="shape_cross">Cross</string>
+    <string name="shape_tag_chevron">Banner</string>
+    <string name="shape_tag_pill">Pill</string>
+    <string name="shape_teardrop">Teardrop</string>
+    <string name="shape_custom">Custom</string>
+    <string name="shape_props_title">Shape Properties</string>
+    <string name="shape_props_radius">Corner Radius: %1$d%%</string>
+    <string name="shape_props_fill">Fill</string>
+    <string name="shape_props_stroke">Stroke</string>
+
+    <!-- Image Studio -->
+    <string name="tool_import">Import</string>
+    <string name="tool_crop">Crop</string>
+    <string name="tool_rotate">Rotate</string>
+    <string name="tool_resize">Resize</string>
+    <string name="tool_color_filters">Filters</string>
+    <string name="tool_eraser">Eraser</string>
+    <string name="tool_erase_color">Erase Color</string>
+
+    <!-- Effects Studio -->
+    <string name="tool_vignette">Vignette</string>
+    <string name="tool_noise">Noise</string>
+    <string name="tool_stripes">Stripes</string>
+    <string name="tool_brightness">Brightness</string>
+    <string name="tool_contrast">Contrast</string>
+    <string name="tool_hue">Hue</string>
+    <string name="tool_saturation">Saturation</string>
+    <string name="tool_transparent_bg">Transparent</string>
+    <string name="tool_image_size">Image Size</string>
+    <string name="tool_from_gallery">From Gallery</string>
+
+    <!-- Add Menu -->
+    <string name="menu_add_text">Text</string>
+    <string name="menu_add_date">Current Date</string>
+    <string name="menu_add_sticker">Sticker</string>
+    <string name="menu_add_shape">Shapes</string>
+    <string name="menu_add_gallery">From Gallery</string>
+    <string name="menu_add_draw">Draw</string>
+
+    <!-- Save Menu -->
+    <string name="menu_save_project">Save as Project</string>
+    <string name="menu_save_image">Save as Image</string>
+
+    <!-- More Options Menu -->
+    <string name="menu_fullscreen">Fullscreen</string>
+    <string name="menu_image_size">Image Size</string>
+    <string name="menu_import_project">Import Project</string>
+    <string name="menu_recover_autosave">Recover Autosave</string>
+    <string name="menu_about">About</string>
+    <string name="menu_export_hint">UI preview only</string>
+
+    <!-- Layers Panel -->
+    <string name="layers_title">Layers</string>
+    <string name="layers_count_format">%1$d layers</string>
+    <string name="layers_empty_title">No layers yet</string>
+    <string name="layers_empty_subtitle">Add a text, shape, or photo preview layer to manage stacking order.</string>
+    <string name="layers_add_preview">Add Layer</string>
+    <string name="layer_toggle_visibility">Toggle visibility</string>
+    <string name="layer_duplicate">Duplicate layer</string>
+    <string name="layer_delete">Delete layer</string>
+    <string name="layer_move_up">Move layer up</string>
+    <string name="layer_move_down">Move layer down</string>
+    <string name="layer_lock">Toggle lock</string>
+    <string name="layer_type_text">Text Layer</string>
+    <string name="layer_type_shape">Shape Layer</string>
+    <string name="layer_type_image">Image Layer</string>
+
+    <!-- About Dialog -->
+    <string name="about_version">Version 2.0 • Lumina Studio Editor</string>
+    <string name="about_description">A minimalist, full-featured Android photo and graphic design editor crafted in Java and native XML. Supports layers, merge, Bangla &amp; custom fonts, curved text, gradients, textures, 23 vector shapes, drawing, filters, crop, masks, .Pixprj projects, autosave, and transparent PNG/JPEG export.</string>
+
+    <!-- Splash Screen -->
+    <string name="splash_tagline">Photo &amp; Graphic Studio</string>
+    <string name="splash_footer">CREATIVE DESIGN EDITOR</string>
+
+    <!-- Resume Previous Edit Dialog -->
+    <string name="resume_dialog_title">Resume Previous Edit?</string>
+    <string name="resume_dialog_message">You have an unsaved design from your last session. Tap OK to continue where you left off, or Cancel to start a new canvas.</string>
+    <string name="resume_dialog_ok">OK</string>
+    <string name="resume_dialog_cancel">Cancel</string>
+    <string name="resume_dialog_restored">Previous edit restored</string>
+
+    <!-- Feedback -->
+    <string name="phase1_preview_toast">%1$s</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="174dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_card_rounded"
+    android:elevation="10dp"
+    android:orientation="vertical"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
+
+    <LinearLayout android:id="@+id/menuSaveProject" style="@style/Lumina.MenuRow">
+        <ImageView style="@style/Lumina.MenuRowIcon" android:contentDescription="@null" android:src="@drawable/ic_project_file" />
+        <TextView style="@style/Lumina.MenuRowLabel" android:text="@string/menu_save_project" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:background="@color/divider_hairline" />
+
+    <LinearLayout android:id="@+id/menuSaveImage" style="@style/Lumina.MenuRow">
+        <ImageView style="@style/Lumina.MenuRowIcon" android:contentDescription="@null" android:src="@drawable/ic_image_file" />
+        <TextView style="@style/Lumina.MenuRowLabel" android:text="@string/menu_save_image" />
+    </LinearLayout>
+
+</LinearLayout>

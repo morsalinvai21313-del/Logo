@@ -1,0 +1,1861 @@
+🚀 MASTER PROMPT — PROFESSIONAL GRAPHIC DESIGN & PHOTO EDITOR
+
+PHASE 2: COMPLETE FUNCTIONALITY DEVELOPMENT
+
+Advanced PixelLab-Inspired Android Photo Editing Application
+
+---
+
+০. তোমার পরিচয় এবং মূল দায়িত্ব
+
+তুমি একজন Senior Android Application Architect, Professional Java Developer, Graphics Rendering Engineer, Image Processing Developer এবং Advanced UI Functionality Specialist।
+
+তোমার কাজ হলো আমার আগে থেকে তৈরি Android Studio Project-কে একটি পূর্ণাঙ্গ, বাস্তব কার্যক্ষম Graphic Design ও Photo Editing Application-এ রূপান্তর করা।
+
+আমার প্রথম ধাপে অ্যাপের সম্পূর্ণ UI Design, XML Layout, Toolbar, Dialog, Panel, Icon এবং Screen Structure তৈরি করা হয়েছে।
+
+এখন দ্বিতীয় ধাপে সেই বিদ্যমান ডিজাইনের প্রতিটি Button, Icon, Menu, Toolbar, Panel এবং Editing Tool-এর মধ্যে প্রকৃত Functionality যুক্ত করতে হবে।
+
+আমার অ্যাপটি PixelLab-এর মতো Advanced Graphic Design Application হবে। তবে এটি PixelLab-এর হুবহু কপি হবে না। নিজস্ব ডিজাইন, নিজস্ব Editing Architecture এবং আরও উন্নত Editing Features থাকবে।
+
+সর্বোচ্চ গুরুত্বপূর্ণ নির্দেশনা
+
+১. আমার বিদ্যমান Android Studio Project প্রথমে সম্পূর্ণ পরীক্ষা করবে।
+
+২. আগের UI Design, XML Layout, Drawable, Theme, Color, Button ID এবং Screen Structure অপ্রয়োজনীয়ভাবে পরিবর্তন করবে না।
+
+৩. বিদ্যমান UI-এর সঙ্গে Functionality সংযুক্ত করবে।
+
+৪. কোনো বাটন শুধু ক্লিক করার জন্য থাকবে না। প্রতিটি বাটনের বাস্তব কাজ থাকতে হবে।
+
+৫. কোনো Tool-এর নাম দেখিয়ে তার Functionality অসম্পূর্ণ রাখবে না।
+
+৬. একটি ফিচার সম্পূর্ণ বাস্তবায়ন ও পরীক্ষা না করে পরবর্তী ফিচারে যাবে না।
+
+৭. আগের তৈরি করা কোনো ফিচার নষ্ট করবে না।
+
+৮. পুরো Project নতুন করে তৈরি করবে না। বিদ্যমান Project-ই উন্নত করবে।
+
+---
+
+১. DEVELOPMENT TECHNOLOGY & ARCHITECTURE
+
+আমার অ্যাপের প্রযুক্তি:
+
+বিষয়| প্রযুক্তি
+Programming Language| Java
+UI| XML
+IDE| Android Studio
+Canvas Engine| Android Custom View
+Graphics Rendering| Android Canvas, Paint, Matrix
+Image Loading| Android Photo Picker
+Image Export| Bitmap + MediaStore
+Project Format| Custom .Pixprj
+Project Data| JSON
+History| Command-based Undo/Redo
+Layer System| Object-based Layer Architecture
+Storage| App Private Storage + SAF
+Threading| ExecutorService / Background Processing
+
+Architecture Requirements
+
+অ্যাপের প্রতিটি সিস্টেম আলাদা Modular Architecture-এ তৈরি করবে।
+
+প্রস্তাবিত Package Structure:
+
+com.yourapp.editor/
+│
+├── activities/
+│   ├── MainActivity.java
+│   └── EditorActivity.java
+│
+├── canvas/
+│   ├── EditorCanvasView.java
+│   ├── CanvasRenderer.java
+│   ├── CanvasController.java
+│   ├── CanvasViewport.java
+│   └── SelectionController.java
+│
+├── models/
+│   ├── ProjectModel.java
+│   ├── CanvasModel.java
+│   ├── LayerModel.java
+│   ├── TextLayer.java
+│   ├── ImageLayer.java
+│   ├── ShapeLayer.java
+│   └── DrawingLayer.java
+│
+├── layers/
+│   ├── LayerManager.java
+│   ├── LayerAdapter.java
+│   └── LayerRenderer.java
+│
+├── tools/
+│   ├── text/
+│   ├── image/
+│   ├── shape/
+│   ├── drawing/
+│   ├── background/
+│   └── effects/
+│
+├── history/
+│   ├── EditorCommand.java
+│   ├── HistoryManager.java
+│   └── commands/
+│
+├── project/
+│   ├── ProjectManager.java
+│   ├── ProjectSerializer.java
+│   ├── ProjectDeserializer.java
+│   ├── AssetManager.java
+│   └── ProjectValidator.java
+│
+├── export/
+│   ├── ExportManager.java
+│   ├── PngExporter.java
+│   └── JpegExporter.java
+│
+├── dialogs/
+├── adapters/
+├── utils/
+└── constants/
+
+প্রয়োজন অনুযায়ী আরও Class যুক্ত করতে পারবে।
+
+একটি Java Class-এর মধ্যে সম্পূর্ণ Editing Engine লিখবে না।
+
+---
+
+২. CORE DOCUMENT AND CANVAS ENGINE
+
+এটি হবে সম্পূর্ণ অ্যাপের ভিত্তি।
+
+প্রথমে একটি শক্তিশালী Document Model তৈরি করবে।
+
+প্রতিটি Project-এর মধ্যে থাকবে:
+
+- Project ID
+- Project Name
+- Canvas Width
+- Canvas Height
+- Canvas Background
+- Canvas Background Type
+- Layer Collection
+- Layer Ordering
+- Active Layer ID
+- Selected Object ID
+- Zoom Level
+- Viewport Position
+- Project Version
+- Last Modified Time
+
+২.১ Canvas Creation
+
+ব্যবহারকারী New Project তৈরি করলে Canvas Size নির্বাচন করতে পারবে।
+
+Preset Sizes:
+
+- 512 × 512
+- 720 × 720
+- 1080 × 1080
+- 1280 × 720
+- 1920 × 1080
+- 1080 × 1920
+- Custom Width × Height
+
+Custom Canvas-এর ক্ষেত্রে Width এবং Height ব্যবহারকারী নিজে লিখতে পারবে।
+
+Canvas Size পরিবর্তন করলে:
+
+- পুরোনো Object-এর Position অযথা পরিবর্তন করা যাবে না।
+- Object-এর Scale নষ্ট করা যাবে না।
+- নতুন Canvas-এর বাইরে থাকা Object-কে স্বয়ংক্রিয়ভাবে Delete করা যাবে না।
+- Canvas Preview সঠিকভাবে আপডেট করতে হবে।
+
+২.২ Transparent Canvas
+
+Canvas-এর Default Background হবে Transparent।
+
+Checkerboard Background শুধুমাত্র Preview-এর জন্য ব্যবহার করবে।
+
+Checkerboard কখনো Export Image-এর অংশ হবে না।
+
+ব্যবহারকারী চাইলে:
+
+- Transparent
+- Solid Color
+- Gradient
+- Image Background
+
+নির্বাচন করতে পারবে।
+
+Background-কে সাধারণ Object Layer হিসেবে জোর করে তৈরি করবে না। Document-এর Background Property হিসেবে সংরক্ষণ করবে।
+
+২.৩ Canvas Rendering Engine
+
+একটি Custom View তৈরি করবে।
+
+Canvas Rendering-এর সময়:
+
+১. Workspace Background আঁকবে।
+
+২. Canvas Boundary নির্ধারণ করবে।
+
+৩. Canvas-এর ভেতরে Checkerboard বা Background Render করবে।
+
+৪. Layer Order অনুযায়ী সব Object Render করবে।
+
+৫. Selection Border আঁকবে।
+
+৬. Resize Handles ও Rotation Handle আঁকবে।
+
+৭. Alignment Guides আঁকবে।
+
+Canvas-এর বাইরে Rendering Clipping ব্যবহার করে সীমাবদ্ধ করবে।
+
+Selection Border, Guides এবং Editing Handles শুধু Editor Preview-তে থাকবে; Export Image-এ থাকবে না।
+
+২.৪ Coordinate System
+
+একটি নির্দিষ্ট Document Coordinate System ব্যবহার করবে।
+
+Screen Coordinate এবং Document Coordinate আলাদা রাখতে হবে।
+
+Zoom বা Pan পরিবর্তন করলে Object-এর আসল Document Position পরিবর্তন করা যাবে না।
+
+Touch Event-এর Screen Coordinate-কে Matrix Inversion ব্যবহার করে Document Coordinate-এ রূপান্তর করবে।
+
+Canvas Resize বা Screen Rotation হলেও Document Coordinate স্থিতিশীল থাকবে।
+
+২.৫ Zoom and Pan
+
+ফিচার:
+
+- Pinch to Zoom
+- Double Tap Zoom
+- Zoom In
+- Zoom Out
+- Fit to Screen
+- Actual Size
+- Custom Zoom
+- Two-Finger Pan
+- Zoom Percentage Display
+
+Zoom করার সময় ব্যবহারকারীর আঙুলের অবস্থানকে কেন্দ্র করে Zoom করার ব্যবস্থা থাকবে।
+
+Zoom পরিবর্তনের সময় Canvas হঠাৎ অন্য জায়গায় চলে যাবে না।
+
+২.৬ Canvas Guides
+
+ফিচার:
+
+- Center Vertical Guide
+- Center Horizontal Guide
+- Object Alignment Guide
+- Equal Spacing Guide
+- Grid Guide
+- Snap to Center
+- Snap to Grid
+
+Guides-এর জন্য একটি নির্দিষ্ট Tolerance থাকবে।
+
+Guide এবং Grid-এর Rendering শুধু Preview-তে হবে।
+
+---
+
+৩. OBJECT ENGINE AND SELECTION SYSTEM
+
+প্রতিটি Text, Image, Shape, Sticker এবং Drawing আলাদা Object হিসেবে তৈরি হবে।
+
+প্রতিটি Object-এর জন্য একটি Unique ID থাকবে।
+
+প্রতিটি Object Model-এ থাকবে:
+
+- Object ID
+- Object Type
+- Object Name
+- X Position
+- Y Position
+- Width
+- Height
+- Rotation
+- Scale X
+- Scale Y
+- Opacity
+- Visibility
+- Lock State
+- Z-Index
+- Transformation Matrix
+- Editing Properties
+
+৩.১ Object Selection
+
+ব্যবহারকারী Canvas-এ কোনো Object-এর ওপর Tap করলে সেটি Select হবে।
+
+একাধিক Object কাছাকাছি থাকলে Topmost Visible Object নির্বাচন করতে হবে।
+
+Object Select হলে:
+
+- Selection Border
+- Corner Handles
+- Rotation Handle
+- Position Indicator
+
+দেখাবে।
+
+ফাঁকা Canvas-এ Tap করলে Selection Clear হবে।
+
+Locked Object সরাসরি Move বা Resize করা যাবে না।
+
+৩.২ Object Movement
+
+একটি Object Drag করলে সেটি আঙুলের সঙ্গে সঠিকভাবে চলবে।
+
+Movement-এর সময়:
+
+- X Position Update
+- Y Position Update
+- Snap Guide
+- Canvas Boundary
+- Selection Preview
+
+সঠিকভাবে কাজ করবে।
+
+৩.৩ Object Resize
+
+Corner Handle ধরে Drag করলে Object Resize হবে।
+
+Image-এর ক্ষেত্রে Aspect Ratio Lock থাকবে।
+
+ব্যবহারকারী চাইলে Aspect Ratio Unlock করে আলাদাভাবে Width ও Height পরিবর্তন করতে পারবে।
+
+Text-এর ক্ষেত্রে Font Size এবং Text Bounds-এর আচরণ আলাদা করে নির্ধারণ করবে।
+
+Text-এর সাধারণ Resize করলে Text-এর Font Size অপ্রত্যাশিতভাবে পরিবর্তন করবে না। আলাদা Scale বা Font Size Control থাকবে।
+
+৩.৪ Object Rotation
+
+Rotation Handle দিয়ে Object Rotate করা যাবে।
+
+- Free Rotation
+- 15° Snap
+- 45° Snap
+- 90° Snap
+- Custom Angle
+
+Rotation Value UI-তে দেখাবে।
+
+৩.৫ Multi-Selection
+
+Long Press অথবা Selection Mode ব্যবহার করে একাধিক Object Select করা যাবে।
+
+Multi-Select-এর জন্য:
+
+- Group
+- Ungroup
+- Align
+- Distribute
+- Move
+- Duplicate
+- Delete
+
+সাপোর্ট করবে।
+
+Group করলে Child Object-এর নিজস্ব Position, Style এবং Layer Information সংরক্ষণ করতে হবে।
+
+---
+
+৪. COMPLETE INPUT / ADD SYSTEM
+
+উপরের Add (+) Button সম্পূর্ণ কার্যকর করবে।
+
+এখানে থাকবে:
+
+1. Add Text
+2. Add Image
+3. Add Shape
+4. Add Sticker
+5. Draw
+6. Add Background
+7. Import Project
+
+৪.১ Add Text
+
+Add Text চাপলে Text Editor Dialog খুলবে।
+
+Default Text-এর বদলে একটি সহজ Input Interface থাকবে।
+
+ব্যবহারকারী Text লিখে Add করলে:
+
+- TextLayer তৈরি হবে।
+- Unique ID তৈরি হবে।
+- Default Font Style প্রয়োগ হবে।
+- Canvas-এর মাঝখানে Object যুক্ত হবে।
+- নতুন Layer তৈরি হবে।
+- Text স্বয়ংক্রিয়ভাবে Select হবে।
+- Text Studio সক্রিয় হবে।
+
+৪.২ Add Image
+
+Android Photo Picker ব্যবহার করবে।
+
+একাধিক Image নির্বাচন করার সুবিধা থাকবে।
+
+প্রতিটি Image-এর জন্য আলাদা Layer তৈরি করবে।
+
+Image Import করার সময়:
+
+- Image Orientation ঠিক করবে।
+- EXIF Rotation বিবেচনা করবে।
+- Image Aspect Ratio বজায় রাখবে।
+- Canvas-এর উপযোগী Initial Size নির্ধারণ করবে।
+- Original Asset সংরক্ষণ করবে।
+- Preview Bitmap তৈরি করবে।
+
+বড় Image হলে Background Thread-এ Decode ও Downsampling করবে।
+
+৪.৩ Add Sticker
+
+Sticker Studio তৈরি করবে।
+
+ফিচার:
+
+- Built-in Sticker Gallery
+- Category
+- Search
+- Recent Stickers
+- Favorites
+- PNG Sticker Support
+- Transparent Sticker Support
+- Custom Sticker Import
+
+Sticker নির্বাচন করলে আলাদা Image Layer হিসেবে যুক্ত হবে।
+
+৪.৪ Add Background
+
+Background Studio-তে থাকবে:
+
+- Transparent
+- Solid Color
+- Gradient
+- Gallery Image
+- Built-in Background Presets
+
+Background পরিবর্তন করলে অন্য Layer-এর Position বা Style পরিবর্তন হবে না।
+
+---
+
+৫. COMPLETE TEXT STUDIO — ADVANCED TYPOGRAPHY ENGINE
+
+এটি অ্যাপের সবচেয়ে উন্নত Editing System-এর একটি হবে।
+
+Text Studio-কে আলাদা Modular Engine হিসেবে তৈরি করবে।
+
+TextLayer-এর Data Model:
+
+- Text ID
+- Text Content
+- Font Family
+- Font Asset Reference
+- Font Size
+- Text Color
+- Gradient Configuration
+- Alignment
+- Letter Spacing
+- Line Spacing
+- Text Padding
+- Background Configuration
+- Stroke Configuration
+- Shadow Configuration
+- Emboss Configuration
+- Curve Configuration
+- Perspective Configuration
+- Opacity
+- Rotation
+- Scale
+- Position
+- Text Bounds
+
+৫.১ Text Input and Editing
+
+ফিচার:
+
+- Add New Text
+- Edit Existing Text
+- Replace Text
+- Clear Text
+- Duplicate Text
+- Delete Text
+- Multi-Line Text
+- Text Wrapping
+- Auto Height
+- Manual Text Bounds
+- Text Alignment
+
+বাংলা ও ইংরেজি উভয় ভাষার Text সঠিকভাবে Render করতে হবে।
+
+বিশেষ করে:
+
+- বাংলা যুক্তাক্ষর
+- কার ও ফলা
+- বাংলা Unicode
+- ইংরেজি
+- সংখ্যা
+- Mixed Language Text
+
+সঠিকভাবে Display করতে হবে।
+
+Text Rendering-এর জন্য Android-এর Native Text Layout সুবিধা ব্যবহার করবে। Canvas-এ Text Render করার আগে Layout Measurement সঠিকভাবে সম্পন্ন করতে হবে।
+
+বাংলা অক্ষরের যুক্তাক্ষর ভাঙা, অক্ষর আলাদা হয়ে যাওয়া বা ভুল Line Break হওয়া যাবে না।
+
+৫.২ Font Studio
+
+একটি সম্পূর্ণ Font Management System তৈরি করবে।
+
+Built-in Fonts
+
+অ্যাপের সঙ্গে কিছু Font অন্তর্ভুক্ত থাকবে।
+
+Custom Font Import
+
+ব্যবহারকারী Storage থেকে TTF এবং OTF Font Import করতে পারবে।
+
+Font Import করার পর:
+
+- Font Validate
+- Font Preview
+- Font Name Display
+- Font Save
+- Font Apply
+- Font Delete
+
+সুবিধা থাকবে।
+
+Font List-এ Preview Text ব্যবহার করবে।
+
+ব্যবহারকারী একই Text-এর ওপর বিভিন্ন Font পরীক্ষা করতে পারবে।
+
+Font Style
+
+- Regular
+- Bold
+- Italic
+- Bold Italic
+- Underline
+- Strikethrough
+
+যেসব Font-এ নির্দিষ্ট Style নেই, সেখানে Font-এর প্রকৃত সমর্থন অনুযায়ী বিকল্প ব্যবস্থা করবে।
+
+৫.৩ Text Size
+
+Text Size পরিবর্তনের জন্য Slider এবং Number Input থাকবে।
+
+ব্যবহারকারী সরাসরি Size লিখতে পারবে।
+
+Size পরিবর্তনের সঙ্গে সঙ্গে Canvas Preview Update হবে।
+
+৫.৪ Text Color Studio
+
+ফিচার:
+
+- Solid Color
+- Linear Gradient
+- Radial Gradient
+- Multiple Color Stops
+- Custom HEX
+- RGB
+- Recent Colors
+- Preset Colors
+- Opacity
+
+Gradient-এর জন্য Color Stop Add, Remove এবং Position পরিবর্তন করা যাবে।
+
+Gradient Direction পরিবর্তন করা যাবে।
+
+৫.৫ Text Background
+
+Text-এর পেছনে Background তৈরি করা যাবে।
+
+ফিচার:
+
+- Enable / Disable
+- Solid Color
+- Gradient
+- Padding Left
+- Padding Right
+- Padding Top
+- Padding Bottom
+- Corner Radius
+- Background Opacity
+- Background Shadow
+
+Text Background-এর আকার Text Bounds অনুযায়ী আপডেট হবে।
+
+৫.৬ Text Stroke
+
+ফিচার:
+
+- Stroke Enable
+- Stroke Color
+- Stroke Width
+- Stroke Opacity
+- Stroke Join
+- Stroke Style
+
+Stroke যেন Text-এর মূল আকৃতি নষ্ট না করে।
+
+৫.৭ Text Shadow
+
+সম্পূর্ণ Shadow Engine তৈরি করবে।
+
+ফিচার:
+
+- Shadow Enable / Disable
+- Shadow Color
+- Shadow Opacity
+- Blur Radius
+- X Offset
+- Y Offset
+- Shadow Angle
+- Shadow Distance
+
+Shadow পরিবর্তন করলে Live Preview হবে।
+
+যেসব Shadow Effect Hardware Acceleration-এর সঙ্গে সামঞ্জস্যপূর্ণ নয়, সেগুলো প্রয়োজনে Software Rendering বা আলাদা Bitmap Rendering Pipeline-এ করবে।
+
+৫.৮ Emboss Studio
+
+Text-এ Emboss Effect তৈরি করবে।
+
+ফিচার:
+
+- Emboss Enable
+- Highlight Color
+- Shadow Color
+- Light Direction
+- Emboss Depth
+- Softness
+- Intensity
+
+এটি শুধু UI Effect হবে না; Export Image-এও একই Effect Render করতে হবে।
+
+৫.৯ 3D Text
+
+Text-এর জন্য একটি 3D Appearance Engine তৈরি করবে।
+
+ফিচার:
+
+- Extrusion Depth
+- Extrusion Color
+- Light Direction
+- Highlight
+- Shadow
+- 3D Angle
+- Perspective
+
+3D Appearance-এর জন্য Layered Offset Rendering ব্যবহার করতে পারবে।
+
+৫.১০ Curved Text
+
+Text Curve System তৈরি করবে।
+
+ফিচার:
+
+- Curve Enable
+- Arc
+- Upward Curve
+- Downward Curve
+- Circle
+- Custom Path
+- Curve Strength
+- Letter Spacing
+
+Text-কে Path বরাবর Render করবে।
+
+Text-এর প্রতিটি অক্ষরের অবস্থান ও Rotation Path অনুযায়ী নির্ধারণ করবে।
+
+৫.১১ Text Perspective
+
+Text-এর Perspective পরিবর্তন করার জন্য Corner Control থাকবে।
+
+সম্ভব হলে Matrix বা Perspective Transformation ব্যবহার করবে।
+
+Transformation-এর সময় Text-এর Original Content এবং Font Properties সংরক্ষণ করতে হবে।
+
+৫.১২ Text Texture
+
+ফিচার:
+
+- Texture Import
+- Texture Scale
+- Texture Position
+- Texture Opacity
+- Texture Blend
+- Texture Reset
+
+Texture Text-এর অক্ষরের বাইরে দেখা যাবে না। Text Mask ব্যবহার করে Texture Clip করবে।
+
+৫.১৩ Text Presets
+
+একটি Style Preset System তৈরি করবে।
+
+Preset-এ সংরক্ষণ হবে:
+
+- Font
+- Color
+- Gradient
+- Stroke
+- Shadow
+- Background
+- Emboss
+- 3D Style
+
+ব্যবহারকারী নিজের Style Preset Save, Apply, Rename এবং Delete করতে পারবে।
+
+৫.১৪ Live Preview and Apply
+
+প্রতিটি Text Tool পরিবর্তন করলে সঙ্গে সঙ্গে Canvas Preview Update হবে।
+
+Apply করলে পরিবর্তন Commit হবে।
+
+Cancel করলে Editing Session শুরু হওয়ার আগের অবস্থা ফিরে আসবে।
+
+একটি Text Editing Session-এর অপ্রয়োজনীয় প্রতিটি Slider Movement-এর জন্য আলাদা Undo Entry তৈরি করবে না। Apply বা নির্দিষ্ট Editing Action অনুযায়ী History Entry তৈরি করবে।
+
+---
+
+৬. SHAPE STUDIO — COMPLETE VECTOR SHAPE ENGINE
+
+Shape Studio-তে একটি পূর্ণাঙ্গ Shape Engine তৈরি করবে।
+
+৬.১ Shape Gallery
+
+- Square
+- Rectangle
+- Rounded Rectangle
+- Circle
+- Ellipse
+- Triangle
+- Star
+- Heart
+- Arrow
+- Double Arrow
+- Diamond
+- Pentagon
+- Hexagon
+- Octagon
+- Speech Bubble
+- Cloud
+- Cross
+- Custom Polygon
+- Custom Path
+
+প্রতিটি Shape একটি ShapeLayer হিসেবে তৈরি হবে।
+
+৬.২ Shape Fill
+
+- Solid Fill
+- Linear Gradient
+- Radial Gradient
+- Multiple Gradient Stops
+- Transparent Fill
+- Custom Color
+
+৬.৩ Shape Stroke
+
+- Enable / Disable
+- Color
+- Width
+- Opacity
+- Dash Style
+- Rounded Join
+- Stroke Alignment
+
+৬.৪ Shape Geometry
+
+- Width
+- Height
+- Radius
+- Corner Radius
+- Rotation
+- Position
+- Scale
+- Polygon Sides
+- Star Points
+- Inner Radius
+
+৬.৫ Shape Effects
+
+- Shadow
+- Inner Shadow
+- Emboss
+- Gradient
+- Opacity
+- 3D Appearance
+
+৬.৬ Custom Shape Editing
+
+Custom Path তৈরি ও সম্পাদনার জন্য Path Control System তৈরি করবে।
+
+ব্যবহারকারী Bezier Control Point দিয়ে Shape-এর আকৃতি পরিবর্তন করতে পারবে।
+
+Shape পরিবর্তনের সময় আগের Shape-এর Properties যতটা সম্ভব সংরক্ষণ করতে হবে।
+
+---
+
+৭. COMPLETE IMAGE STUDIO — ADVANCED IMAGE PROCESSING
+
+প্রতিটি Image Layer-এর জন্য আলাদা Image Editing Controller তৈরি করবে।
+
+Original Bitmap কখনো সরাসরি পরিবর্তন করে নষ্ট করবে না।
+
+Original Image এবং Editing Parameters আলাদা রাখবে।
+
+৭.১ Image Transform
+
+- Move
+- Resize
+- Rotate
+- Flip Horizontal
+- Flip Vertical
+- Scale
+- Position
+- Aspect Ratio
+- Perspective
+
+৭.২ Crop Studio
+
+একটি পূর্ণাঙ্গ Crop Interface তৈরি করবে।
+
+ফিচার:
+
+- Free Crop
+- Square
+- 4:3
+- 16:9
+- 3:4
+- 9:16
+- Custom Crop
+- Rotate
+- Flip
+- Crop Reset
+- Apply
+- Cancel
+
+Crop-এর সময় Original Image Data অক্ষত থাকবে।
+
+Apply করলে Non-destructive Crop Parameters সংরক্ষণ করবে।
+
+৭.৩ Image Adjustments
+
+প্রতিটি Adjustment বাস্তবভাবে কাজ করবে।
+
+- Brightness
+- Contrast
+- Saturation
+- Hue
+- Exposure
+- Temperature
+- Tint
+- Highlights
+- Shadows
+- Gamma
+- Vibrance
+
+প্রতিটি Adjustment-এর জন্য Slider, Numeric Value, Reset এবং Live Preview থাকবে।
+
+৭.৪ Color Filters
+
+ফিচার:
+
+- Grayscale
+- Sepia
+- Vintage
+- Warm
+- Cool
+- Black and White
+- Negative
+- Custom Color Filter
+
+প্রতিটি Filter-এর Intensity নিয়ন্ত্রণ করা যাবে।
+
+৭.৫ Image Effects
+
+- Gaussian Blur
+- Vignette
+- Noise
+- Pixelate
+- Sharpen
+- Glow
+- Shadow
+- Inner Shadow
+- Stroke
+- Emboss
+
+Blur-এর Radius পরিবর্তন করা যাবে।
+
+Effects Preview এবং Export Rendering একই Configuration ব্যবহার করবে।
+
+৭.৬ Image Mask
+
+Mask Studio তৈরি করবে।
+
+ফিচার:
+
+- Circle Mask
+- Rectangle Mask
+- Rounded Mask
+- Custom Path Mask
+- Feather
+- Invert Mask
+- Mask Position
+- Mask Scale
+
+Mask প্রয়োগ করলে Original Image নষ্ট হবে না।
+
+৭.৭ Background Removal
+
+একটি আলাদা Background Removal Interface তৈরি করবে।
+
+ফিচার:
+
+- Manual Eraser
+- Brush Size
+- Eraser Strength
+- Restore Brush
+- Undo
+- Redo
+- Edge Feather
+- Preview on Checkerboard
+
+AI Background Removal ভবিষ্যতে যুক্ত করার জন্য আলাদা Integration Interface রাখবে।
+
+API না থাকলে AI Background Removal সম্পূর্ণ হয়েছে বলে দাবি করবে না।
+
+৭.৮ Image Presets
+
+ব্যবহারকারী নিজের Image Adjustment Preset Save এবং Apply করতে পারবে।
+
+---
+
+৮. CUSTOM DRAWING STUDIO
+
+একটি পূর্ণাঙ্গ Drawing Engine তৈরি করবে।
+
+৮.১ Brush Tools
+
+- Pen
+- Pencil
+- Marker
+- Soft Brush
+- Hard Brush
+- Eraser
+
+৮.২ Brush Properties
+
+- Brush Size
+- Brush Color
+- Opacity
+- Hardness
+- Smoothing
+- Stroke Spacing
+
+৮.৩ Drawing Interaction
+
+Finger অথবা Stylus ব্যবহার করে Draw করা যাবে।
+
+Drawing-এর Path সংরক্ষণ করবে।
+
+Drawing Layer-এর মধ্যে থাকবে:
+
+- Stroke List
+- Path Data
+- Brush Type
+- Brush Color
+- Brush Size
+- Opacity
+- Stroke Bounds
+
+৮.৪ Drawing History
+
+প্রতিটি Stroke আলাদাভাবে Undo করা যাবে।
+
+Eraser ব্যবহার করলে Drawing Layer-এর ওপর কার্যকর হবে; অন্য Layer ক্ষতিগ্রস্ত হবে না।
+
+Drawing শেষ হলে সেটি আলাদা Layer হিসেবে থাকবে।
+
+---
+
+৯. COMPLETE LAYER MANAGEMENT SYSTEM
+
+Layer System-কে একটি স্বতন্ত্র Core Module হিসেবে তৈরি করবে।
+
+৯.১ Layer Types
+
+- Text Layer
+- Image Layer
+- Shape Layer
+- Sticker Layer
+- Drawing Layer
+- Group Layer
+
+Background Document Property হিসেবে থাকবে।
+
+৯.২ Layer Operations
+
+- Add
+- Delete
+- Duplicate
+- Rename
+- Hide
+- Show
+- Lock
+- Unlock
+- Bring to Front
+- Send to Back
+- Move Forward
+- Move Backward
+- Reorder
+- Group
+- Ungroup
+- Merge Selected
+- Merge Visible
+- Select Multiple
+
+৯.৩ Layer Thumbnails
+
+প্রতিটি Layer-এর Thumbnail তৈরি করবে।
+
+Thumbnail-এ সেই Layer-এর প্রকৃত Content দেখাতে হবে।
+
+Thumbnail Cache ব্যবহার করবে, যাতে Layer Panel Scroll করার সময় বারবার Full Resolution Rendering করতে না হয়।
+
+৯.৪ Layer Visibility
+
+Visibility Off করলে:
+
+- Canvas Preview থেকে Layer লুকাবে।
+- Export Image থেকেও Layer বাদ যাবে।
+- Project Data-তে Layer থাকবে।
+
+৯.৫ Layer Lock
+
+Locked Layer-এর:
+
+- Movement বন্ধ
+- Resize বন্ধ
+- Rotation বন্ধ
+- Delete করার আগে Confirmation
+
+প্রয়োজন অনুযায়ী Unlock করতে হবে।
+
+৯.৬ Layer Reordering
+
+Long Press Drag করে Layer Order পরিবর্তন করা যাবে।
+
+Layer Order পরিবর্তনের সঙ্গে Canvas Rendering Order আপডেট হবে।
+
+৯.৭ Merge System
+
+Selected Layers Merge করলে:
+
+১. নির্বাচিত Layer-এর দৃশ্যমান Content Render করবে।
+
+২. তাদের Combined Bounds নির্ধারণ করবে।
+
+৩. নতুন Merged Layer তৈরি করবে।
+
+৪. নির্বাচিত পুরোনো Layer-গুলো সঠিকভাবে প্রতিস্থাপন করবে।
+
+৫. অন্য Layer-এর Position বা Style পরিবর্তন করবে না।
+
+৬. Merge Action Undo করা যাবে।
+
+Hidden বা Locked Layer-এর ক্ষেত্রে সঠিক Validation করবে।
+
+---
+
+১০. OBJECT CONTROL TOOLBAR
+
+Object Select করলে Dynamic Toolbar দেখাবে।
+
+সাধারণ অপশন
+
+- Edit
+- Delete
+- Copy
+- Duplicate
+- Position
+- Align
+- Lock
+- Unlock
+- Bring to Front
+- Send to Back
+
+Position Studio
+
+- X Position
+- Y Position
+- Width
+- Height
+- Rotation
+- Horizontal Alignment
+- Vertical Alignment
+- Center Horizontally
+- Center Vertically
+
+প্রতিটি Numeric Input-এর পরিবর্তন Canvas-এ প্রতিফলিত হবে।
+
+Object-এর Position এবং Size নির্ভুলভাবে সংরক্ষণ করতে হবে।
+
+---
+
+১১. COMPLETE UNDO / REDO ENGINE
+
+একটি Global History Manager তৈরি করবে।
+
+Command-based History Architecture ব্যবহার করবে।
+
+প্রতিটি Editing Command-এর জন্য:
+
+- Execute
+- Undo
+- Redo
+
+ব্যবস্থা থাকবে।
+
+Undo/Redo সমর্থন করবে:
+
+- Add Object
+- Delete Object
+- Move Object
+- Resize Object
+- Rotate Object
+- Edit Text
+- Change Font
+- Change Color
+- Change Gradient
+- Apply Effect
+- Change Image Adjustment
+- Add Shape
+- Drawing
+- Layer Reorder
+- Merge Layers
+- Background Change
+- Crop
+- Mask
+
+History Optimization
+
+একই Drag Operation-এর প্রতিটি Pixel Movement আলাদা History Entry করবে না।
+
+একটি সম্পূর্ণ Drag Operation শেষ হলে একটি Command তৈরি করবে।
+
+Slider Editing-এর ক্ষেত্রে Apply বা নির্দিষ্ট Transaction Commit-এর পর History Entry তৈরি করবে।
+
+History Limit নির্ধারণ করবে এবং বড় Bitmap Snapshot-এর পরিবর্তে সম্ভব হলে Parameters ও Command State সংরক্ষণ করবে।
+
+Undo/Redo করার পর Canvas, Layer Panel এবং Tool Panel সব আপডেট হবে।
+
+---
+
+১২. COMPLETE SAVE, EXPORT AND PROJECT SYSTEM
+
+এখানে দুটি সম্পূর্ণ আলাদা সিস্টেম থাকবে।
+
+১২.১ Save Image
+
+ফিচার:
+
+- PNG
+- JPEG
+- Transparent PNG
+- Custom Width
+- Custom Height
+- High Resolution
+- Quality Control
+- Export Preview
+
+PNG Export করলে Transparency অক্ষত থাকবে।
+
+JPEG Export করলে Background Color নির্ধারণ করতে পারবে।
+
+Export Image-এ নিচের জিনিস থাকবে না:
+
+- Selection Border
+- Resize Handles
+- Grid
+- Guides
+- Checkerboard
+- Tool Icons
+- UI Elements
+
+শুধু Canvas-এর প্রকৃত Content Export হবে।
+
+১২.২ Export Rendering
+
+Export-এর জন্য আলাদা Renderer তৈরি করবে।
+
+Screen Preview-এর Resolution এবং Export Resolution আলাদা হতে পারবে।
+
+একই Document Data ব্যবহার করে Preview এবং Export তৈরি করবে।
+
+Export-এর সময় Layer Order, Font, Effect, Background এবং Transformation সঠিকভাবে Render করতে হবে।
+
+বড় Canvas হলে Memory Optimization ও Tiled Rendering-এর ব্যবস্থা বিবেচনা করবে।
+
+১২.৩ Save Project — .Pixprj
+
+নিজস্ব Project File Format তৈরি করবে।
+
+Extension:
+
+".Pixprj"
+
+Project File-এর মধ্যে থাকবে:
+
+- Project Metadata
+- Canvas Dimensions
+- Background Configuration
+- All Layers
+- Object IDs
+- Object Properties
+- Text Properties
+- Font References
+- Shape Path Data
+- Image References
+- Drawing Paths
+- Effects
+- Layer Order
+- Visibility
+- Lock State
+- Project Version
+
+১২.৪ Project Asset Storage
+
+Project-এর Image ও Font Asset-এর জন্য একটি নির্ভরযোগ্য Asset Manager তৈরি করবে।
+
+Original Gallery URI-এর ওপর একমাত্র নির্ভর করবে না।
+
+প্রয়োজনীয় Asset Project-এর নিজস্ব Storage-এ কপি করে সংরক্ষণ করবে।
+
+Project Export করার সময় Project Data এবং Assets একসঙ্গে প্যাকেজ করবে।
+
+প্রস্তাবিত Internal Structure:
+
+Project/
+    manifest.json
+    document.json
+    assets/
+        images/
+        fonts/
+        stickers/
+        textures/
+    thumbnails/
+        project_preview.png
+
+সবকিছু একটি ".Pixprj" Container-এর মধ্যে থাকবে।
+
+ZIP Container ব্যবহার করতে পারবে, তবে Import-এর সময় File Validation করতে হবে।
+
+১২.৫ Project Import
+
+Android Storage Access Framework ব্যবহার করবে।
+
+ব্যবহারকারী ".Pixprj" ফাইল নির্বাচন করলে:
+
+১. File Read করবে।
+
+২. Project Version পরীক্ষা করবে।
+
+৩. Manifest Validate করবে।
+
+৪. Assets Extract করবে।
+
+৫. Document Data Load করবে।
+
+৬. Canvas Dimensions Restore করবে।
+
+৭. Layer Order Restore করবে।
+
+৮. Text Font ও Style Restore করবে।
+
+৯. Image এবং Shape Restore করবে।
+
+১০. Object Position Restore করবে।
+
+১১. সম্পূর্ণ Project Canvas-এ Render করবে।
+
+Import ব্যর্থ হলে বর্তমান Project নষ্ট করা যাবে না।
+
+অন্য Project Import করার আগে বর্তমান Unsaved Project সংরক্ষণের সতর্কতা দেখাবে।
+
+১২.৬ Autosave
+
+নির্দিষ্ট সময় পরপর অথবা গুরুত্বপূর্ণ Editing Action-এর পর Autosave করবে।
+
+Autosave-এর জন্য নিরাপদ Temporary Project File ব্যবহার করবে।
+
+App Crash বা Unexpected Exit হলে Recover Autosave অপশন থাকবে।
+
+---
+
+১৩. GRID, GUIDES AND ZOOM SYSTEM
+
+Grid
+
+- Show Grid
+- Hide Grid
+- Grid Spacing
+- Grid Opacity
+- Snap to Grid
+- Custom Grid Size
+
+Guides
+
+- Center Guide
+- Alignment Guide
+- Equal Distance Guide
+- Object Edge Guide
+
+Zoom
+
+- Zoom In
+- Zoom Out
+- Fit to Screen
+- 100%
+- Custom Percentage
+
+Grid এবং Guide Export Image-এ কখনো যুক্ত হবে না।
+
+---
+
+১৪. PROFESSIONAL COLOR PICKER
+
+একটি Global Color Picker Engine তৈরি করবে।
+
+ফিচার:
+
+- Color Wheel
+- Saturation
+- Brightness
+- Hue
+- HEX Input
+- RGB Input
+- Alpha / Opacity
+- Recent Colors
+- Favorite Colors
+- Preset Colors
+- Custom Palette
+
+Color Picker একইভাবে Text, Shape, Background, Stroke এবং Drawing Brush-এ ব্যবহার করা যাবে।
+
+একটি Global Color Model ব্যবহার করবে, যাতে প্রতিটি Tool-এ আলাদা আলাদা অসামঞ্জস্যপূর্ণ Color Picker তৈরি করতে না হয়।
+
+---
+
+১৫. TEXTURE AND MATERIAL STUDIO
+
+Texture Studio তৈরি করবে।
+
+ফিচার:
+
+- Import Texture
+- Built-in Texture Gallery
+- Wood
+- Metal
+- Gold
+- Silver
+- Stone
+- Fabric
+- Paper
+- Custom Texture
+
+Texture Settings:
+
+- Scale
+- Rotation
+- Position
+- Opacity
+- Blend Mode
+- Repeat
+- Clip to Text
+- Reset
+
+Texture শুধু সংশ্লিষ্ট Object-এর মধ্যে Render হবে।
+
+---
+
+১৬. GRADIENT STUDIO
+
+Global Gradient Editor তৈরি করবে।
+
+ফিচার:
+
+- Linear Gradient
+- Radial Gradient
+- Multiple Color Stops
+- Add Stop
+- Remove Stop
+- Stop Position
+- Gradient Angle
+- Gradient Center
+- Gradient Radius
+- Reverse Gradient
+
+Gradient Text, Shape এবং Background-এ ব্যবহার করা যাবে।
+
+Gradient-এর সব Parameter Project File-এ সংরক্ষণ করতে হবে।
+
+---
+
+১৭. GROUP AND ALIGNMENT SYSTEM
+
+একাধিক Object Select করলে Group করা যাবে।
+
+Group Object-এর মধ্যে Child Object-এর Relative Transformation সংরক্ষণ করবে।
+
+ফিচার:
+
+- Group
+- Ungroup
+- Align Left
+- Align Center
+- Align Right
+- Align Top
+- Align Middle
+- Align Bottom
+- Distribute Horizontally
+- Distribute Vertically
+- Equal Spacing
+
+Group Move বা Resize করলে Child Object-এর সম্পর্ক অক্ষত থাকবে।
+
+---
+
+১৮. DIALOG AND PANEL FUNCTIONALITY
+
+Phase 1-এ তৈরি প্রতিটি Dialog এবং Panel বাস্তবভাবে কাজ করবে।
+
+যেমন:
+
+- Text Editor Dialog
+- Font Picker
+- Color Picker
+- Shape Picker
+- Image Picker
+- Crop Panel
+- Effect Panel
+- Layer Panel
+- Export Dialog
+- Project Save Dialog
+- Project Import Dialog
+- Canvas Size Dialog
+- Background Dialog
+- Confirmation Dialog
+
+প্রতিটি Dialog-এর Apply, Cancel, Reset এবং Close Button-এর সঠিক আচরণ থাকবে।
+
+কোনো Dialog খুললে অপ্রয়োজনীয়ভাবে Canvas State পরিবর্তন হবে না।
+
+---
+
+১৯. TOP TOOLBAR — EVERY BUTTON FUNCTIONALITY
+
+এখন উপরের Toolbar-এর প্রতিটি বাটনের কার্যকারিতা নির্ধারণ করো।
+
+Add Button
+
+Add Menu খুলবে এবং সব ধরনের Object Import ও Create করা যাবে।
+
+Save Button
+
+Save Image এবং Save Project-এর মধ্যে নির্বাচন করতে পারবে।
+
+Share Button
+
+সর্বশেষ Exported Image Android Share Sheet-এ পাঠাবে। Unsaved Changes থাকলে আগে Export করবে।
+
+Undo Button
+
+সর্বশেষ Editing Operation Undo করবে।
+
+Redo Button
+
+Undo করা Operation পুনরায় Apply করবে।
+
+Zoom Button
+
+Zoom Control Panel খুলবে।
+
+Grid Button
+
+Grid এবং Snap Settings নিয়ন্ত্রণ করবে।
+
+Layers Button
+
+Layer Panel Open এবং Close করবে।
+
+More Options
+
+- New Project
+- Open Project
+- Import Project
+- Save Project
+- Export Image
+- Image Size
+- Recover Autosave
+- Fullscreen
+- Tutorials
+- About
+
+প্রতিটি Menu Item বাস্তবভাবে কাজ করবে।
+
+---
+
+২০. PERFORMANCE, MEMORY AND STABILITY
+
+অ্যাপটি সাধারণ Android ফোনেও ভালোভাবে কাজ করতে হবে।
+
+বিশেষ করে সীমিত RAM-এর ফোনের কথা বিবেচনা করবে।
+
+Bitmap Management
+
+- Downsampling
+- Bitmap Cache
+- Thumbnail Cache
+- Memory Reuse
+- Asset Reference Management
+- Proper Bitmap Release
+
+Rendering Performance
+
+- Unnecessary Invalidation বন্ধ রাখবে।
+- শুধু পরিবর্তিত অংশ প্রয়োজনে Redraw করবে।
+- বড় Bitmap-এর Preview Version ব্যবহার করবে।
+- Export Rendering Background Thread-এ করবে।
+- Main Thread-এ Heavy Image Processing করবে না।
+
+Error Handling
+
+- Invalid Image
+- Unsupported Font
+- Corrupt Project
+- Missing Asset
+- Export Failure
+- Storage Failure
+- Out of Memory
+- Invalid Canvas Dimensions
+
+প্রতিটি ক্ষেত্রে পরিষ্কার Error Message দেখাবে।
+
+App Crash হওয়ার পরিবর্তে যতটা সম্ভব নিরাপদভাবে Error Recover করবে।
+
+---
+
+২১. ANDROID PERMISSION AND STORAGE
+
+আধুনিক Android Version অনুযায়ী Storage Access পরিচালনা করবে।
+
+- Android Photo Picker
+- Storage Access Framework
+- MediaStore
+- App Private Storage
+- Persistable URI Permission যেখানে প্রয়োজন
+
+অপ্রয়োজনীয় Storage Permission চাইবে না।
+
+Image Import ও Export-এর জন্য Android Version অনুযায়ী সঠিক API ব্যবহার করবে।
+
+---
+
+২২. DATA INTEGRITY AND PROJECT COMPATIBILITY
+
+Project File-এর জন্য Versioned JSON Schema তৈরি করবে।
+
+Project Version পরিবর্তন হলে Migration System থাকবে।
+
+পুরোনো Project Import করলে প্রয়োজনে নতুন Format-এ Convert করবে।
+
+Project Save করার সময়:
+
+- Temporary File
+- Validation
+- Atomic Replacement
+
+ব্যবহার করবে।
+
+অসম্পূর্ণ বা Corrupt Project Import করে আগের কাজ নষ্ট করা যাবে না।
+
+---
+
+২৩. COMPLETE FUNCTIONAL TESTING
+
+প্রতিটি Feature-এর জন্য Test Case তৈরি করবে।
+
+Canvas Testing
+
+- Canvas Create
+- Canvas Resize
+- Zoom
+- Pan
+- Clipping
+- Transparent Background
+
+Text Testing
+
+- বাংলা Text
+- ইংরেজি Text
+- Mixed Language
+- Custom Font
+- Gradient
+- Stroke
+- Shadow
+- Curve
+- 3D
+- Save and Restore
+
+Image Testing
+
+- Single Import
+- Multiple Import
+- Crop
+- Rotate
+- Flip
+- Filters
+- Effects
+- Export
+
+Layer Testing
+
+- Add
+- Delete
+- Duplicate
+- Rename
+- Reorder
+- Hide
+- Lock
+- Merge
+- Undo Merge
+
+Project Testing
+
+- Save
+- Close
+- Reopen
+- Import
+- Restore
+- Missing Asset
+- Large Project
+- Version Compatibility
+
+প্রতিটি পরীক্ষার ফলাফল রিপোর্ট করবে।
+
+---
+
+২৪. DEVELOPMENT IMPLEMENTATION ORDER
+
+কোনোভাবেই সব Feature একসঙ্গে Implement করার চেষ্টা করবে না।
+
+নিচের ধাপগুলো অনুসরণ করবে।
+
+PHASE 2.1 — Project Analysis and Integration
+
+- Existing Project Analysis
+- XML ID Mapping
+- Java Class Mapping
+- Architecture Planning
+- Missing Components Identification
+
+PHASE 2.2 — Canvas Engine
+
+- Document Model
+- Canvas Rendering
+- Coordinate System
+- Zoom
+- Pan
+- Clipping
+- Checkerboard
+
+PHASE 2.3 — Object Engine
+
+- Selection
+- Movement
+- Resize
+- Rotation
+- Multi-Selection
+- Transformation
+
+PHASE 2.4 — Input and Text Studio
+
+- Add Text
+- Text Editing
+- Font Studio
+- Color
+- Background
+- Stroke
+- Shadow
+- Emboss
+- 3D
+- Curve
+- Texture
+
+PHASE 2.5 — Shape Studio
+
+- Shape Gallery
+- Vector Shape
+- Fill
+- Gradient
+- Stroke
+- Shape Effects
+- Custom Path
+
+PHASE 2.6 — Image Studio
+
+- Image Import
+- Crop
+- Transform
+- Color Adjustment
+- Filters
+- Effects
+- Mask
+- Background Tools
+
+PHASE 2.7 — Drawing Studio
+
+- Brush
+- Pen
+- Eraser
+- Stroke Management
+
+PHASE 2.8 — Layer Management
+
+- Layer CRUD
+- Visibility
+- Lock
+- Reorder
+- Group
+- Merge
+
+PHASE 2.9 — Undo / Redo
+
+- Global History
+- Command System
+- Transaction Management
+
+PHASE 2.10 — Save and Export
+
+- PNG
+- JPEG
+- Transparent Export
+- Resolution
+- Share
+
+PHASE 2.11 — Project System
+
+- .Pixprj
+- JSON Serialization
+- Asset Packaging
+- Import
+- Restore
+- Autosave
+
+PHASE 2.12 — Final Integration
+
+- UI Integration
+- Runtime Testing
+- Memory Optimization
+- Bug Fixing
+- Final Build
+
+---
+
+২৫. STRICT DEVELOPMENT WORKFLOW
+
+প্রতিটি Phase শুরু করার আগে:
+
+১. সংশ্লিষ্ট বিদ্যমান Java File পরীক্ষা করবে।
+
+২. সংশ্লিষ্ট XML Layout পরীক্ষা করবে।
+
+৩. বিদ্যমান Button ID এবং Resource পরীক্ষা করবে।
+
+৪. কোন কোন File পরিবর্তন করতে হবে তা নির্ধারণ করবে।
+
+৫. নতুন File তৈরি করলে তার Package ও Purpose ব্যাখ্যা করবে।
+
+প্রতিটি Phase বাস্তবায়নের পর:
+
+১. সম্পূর্ণ Code দেবে।
+
+২. File-এর সঠিক Path উল্লেখ করবে।
+
+৩. XML ও Java Integration সম্পন্ন করবে।
+
+৪. প্রয়োজনীয় Dependency এবং Gradle Configuration উল্লেখ করবে।
+
+৫. Build Error পরীক্ষা করবে।
+
+৬. Runtime Error পরীক্ষা করবে।
+
+৭. Feature-এর বাস্তব কাজ যাচাই করবে।
+
+৮. অসম্পূর্ণ Feature-এর তালিকা দেবে।
+
+৯. পরবর্তী Phase-এর আগে বর্তমান Phase সম্পূর্ণ করবে।
+
+Code Delivery Rules
+
+- শুধু Code Snippet দিয়ে কাজ শেষ করবে না।
+- প্রতিটি নতুন Java File সম্পূর্ণ দেবে।
+- পরিবর্তিত XML File সম্পূর্ণ দেবে।
+- বিদ্যমান Code-এর সঙ্গে Integration দেখাবে।
+- কোনো Method বাদ দেবে না।
+- কোনো Placeholder Function রেখে Completed বলবে না।
+- একই Class বা Method-এর Duplicate তৈরি করবে না।
+- অপ্রয়োজনীয় Library যোগ করবে না।
+
+যদি Project-এর কোনো File বা Code তোমার কাছে না থাকে, অনুমান করে তার ওপর কাজ করবে না। প্রয়োজনীয় File চাইবে।
+
+---
+
+২৬. FINAL ACCEPTANCE CRITERIA
+
+এই Phase সম্পূর্ণ হয়েছে বলা যাবে তখনই যখন:
+
+১. Canvas সত্যিকারের কাজ করবে।
+
+২. Text Add, Edit এবং Styling কাজ করবে।
+
+৩. Image Import ও Editing কাজ করবে।
+
+৪. Shape Create ও Editing কাজ করবে।
+
+৫. Drawing কাজ করবে।
+
+৬. Layer Management কাজ করবে।
+
+৭. Undo/Redo নির্ভরযোগ্য হবে।
+
+৮. PNG/JPEG Export সঠিক হবে।
+
+৯. Transparent Export সঠিক হবে।
+
+১০. .Pixprj Save ও Import করে আগের Project সম্পূর্ণ Restore হবে।
+
+১১. সব Toolbar Button বাস্তবভাবে কাজ করবে।
+
+১২. বাংলা Text সঠিকভাবে Render হবে।
+
+১৩. Canvas-এর বাইরে কোনো Object Export হবে না।
+
+১৪. Project Import করলে Object Position বা Layer Order নষ্ট হবে না।
+
+১৫. কোনো গুরুত্বপূর্ণ Feature শুধু Demo বা Placeholder হিসেবে থাকবে না।
+
+আমার চূড়ান্ত লক্ষ্য: একটি পূর্ণাঙ্গ, স্থিতিশীল, আধুনিক এবং Professional Graphic Design Application তৈরি করা।
+
+এখন প্রথমে আমার বিদ্যমান Android Studio Project সম্পূর্ণ বিশ্লেষণ করো। তারপর PHASE 2.1 থেকে কাজ শুরু করো।
+
+একবারে পুরো অ্যাপ পুনর্লিখবে না। আমার আগের কাজ সংরক্ষণ করে ধাপে ধাপে একটি বাস্তব কার্যকর Application তৈরি করবে।

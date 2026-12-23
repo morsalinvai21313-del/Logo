@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core White Studio Surfaces (Zero Blue Top Chrome) -->
+    <color name="surface_primary">#FFFFFFFF</color>
+    <color name="surface_workspace">#FFF3F5F8</color>
+    <color name="surface_subtle">#FFF7F8FA</color>
+    <color name="surface_elevated">#FFFFFFFF</color>
+    <color name="surface_pressed">#FFEBEEF3</color>
+    <color name="surface_card_border">#FFE5E8EE</color>
+    <color name="scrim_overlay">#52111827</color>
+
+    <!-- Dividers -->
+    <color name="divider_hairline">#FFE5E8EE</color>
+    <color name="divider_strong">#FFD1D7E2</color>
+
+    <!-- Ink / Typography -->
+    <color name="text_primary">#FF181C24</color>
+    <color name="text_secondary">#FF5B6474</color>
+    <color name="text_tertiary">#FF8B94A5</color>
+    <color name="text_on_accent">#FFFFFFFF</color>
+
+    <!-- Refined Studio Accent (Active states & controls only) -->
+    <color name="accent_primary">#FF2F5AF6</color>
+    <color name="accent_primary_pressed">#FF2347CC</color>
+    <color name="accent_soft">#FFEEF2FF</color>
+    <color name="accent_border">#FFC7D2FE</color>
+
+    <!-- Semantic -->
+    <color name="danger">#FFDC3545</color>
+    <color name="danger_soft">#FFFEF2F2</color>
+    <color name="success">#FF15803D</color>
+    <color name="success_soft">#FFF0FDF4</color>
+    <color name="amber">#FFD97706</color>
+
+    <!-- Canvas Checkerboard & Guides -->
+    <color name="checker_light">#FFFFFFFF</color>
+    <color name="checker_dark">#FFE6E9EF</color>
+    <color name="canvas_border">#FFD2D8E2</color>
+    <color name="canvas_grid_line">#472F5AF6</color>
+    <color name="selection_stroke">#FF2F5AF6</color>
+    <color name="selection_fill">#0E2F5AF6</color>
+
+    <!-- Shape Studio Palette -->
+    <color name="shape_icon_fill">#FF1F8A78</color>
+    <color name="shape_card_bg">#FFF4F6F9</color>
+    <color name="shape_card_stroke">#FFE4E8EF</color>
+
+    <!-- Preset Swatches (purely visual UI placeholders) -->
+    <color name="swatch_ink">#FF181C24</color>
+    <color name="swatch_slate">#FF475569</color>
+    <color name="swatch_cobalt">#FF2F5AF6</color>
+    <color name="swatch_teal">#FF0D9488</color>
+    <color name="swatch_emerald">#FF16A34A</color>
+    <color name="swatch_amber">#FFD97706</color>
+    <color name="swatch_coral">#FFEA580C</color>
+    <color name="swatch_rose">#FFE11D48</color>
+    <color name="swatch_violet">#FF7C3AED</color>
+
+    <!-- Preset Preview Backgrounds -->
+    <color name="preset_midnight">#FF1E2430</color>
+    <color name="preset_sand">#FFF1ECE3</color>
+    <color name="preset_editorial">#FF28313D</color>
+    <color name="preset_sage">#FFE4ECE6</color>
+    <color name="preset_rose_mist">#FFF4E8EA</color>
+    <color name="preset_cobalt_dark">#FF1A2854</color>
+    <color name="preset_crimson">#FF8F1D2C</color>
+
+    <!-- Legacy defaults retained safely -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

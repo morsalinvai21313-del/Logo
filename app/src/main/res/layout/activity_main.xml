@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface_primary">
+
+    <!-- Main Editor Vertical Shell -->
+    <LinearLayout
+        android:id="@+id/editorShell"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:background="@color/surface_primary">
+
+        <!-- Pure White Top Toolbar (Status Bar Safe Inset Applied Programmatically) -->
+        <include
+            android:id="@+id/topToolbarInclude"
+            layout="@layout/include_top_toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- Centered Workspace Canvas Area -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/workspaceArea"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@color/surface_workspace"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <!-- Compact Canvas Info Strip (Dimensions + Zoom Pill) -->
+            <LinearLayout
+                android:id="@+id/canvasMetaBar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <!-- Pixel Dimensions Indicator (Clickable to open Canvas Size UI) -->
+                <LinearLayout
+                    android:id="@+id/pillDimensions"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:background="@drawable/bg_pill_white"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp">
+
+                    <ImageView
+                        android:layout_width="13dp"
+                        android:layout_height="13dp"
+                        android:layout_marginEnd="5dp"
+                        android:contentDescription="@string/canvas_size_label"
+                        android:src="@drawable/ic_resize"
+                        app:tint="@color/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/txtCanvasDimensions"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:text="@string/canvas_default_dimensions"
+                        android:textColor="@color/text_primary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Zoom Level Indicator -->
+                <TextView
+                    android:id="@+id/txtZoomBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_pill_white"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/inter"
+                    android:gravity="center"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="@string/canvas_zoom_default"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Centered Canvas Frame with Tight Clean Margins -->
+            <FrameLayout
+                android:id="@+id/canvasViewport"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginTop="6dp"
+                android:layout_marginEnd="8dp"
+                android:layout_marginBottom="8dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/canvasMetaBar">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/canvasCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    app:cardBackgroundColor="@color/checker_light"
+                    app:cardCornerRadius="4dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="@color/canvas_border"
+                    app:strokeWidth="1dp">
+
+                    <com.example.canvas.EditorCanvasView
+                        android:id="@+id/canvasView"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <!-- Hidden Blank Canvas Hint (kept in layout only for ID safety) -->
+                    <LinearLayout
+                        android:id="@+id/canvasEmptyHint"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_pill_white"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingStart="18dp"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="18dp"
+                        android:paddingBottom="12dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:text="@string/canvas_empty_title"
+                            android:textColor="@color/text_primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/canvas_empty_subtitle"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <!-- Lightweight UI Preview Selection Placeholder (only shown when user selects an object/layer) -->
+                    <FrameLayout
+                        android:id="@+id/previewObjectBox"
+                        android:layout_width="180dp"
+                        android:layout_height="96dp"
+                        android:layout_gravity="center"
+                        android:visibility="gone">
+
+                        <View
+                            android:id="@+id/previewObjectFill"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_margin="6dp"
+                            android:background="@drawable/bg_shape_cell" />
+
+                        <TextView
+                            android:id="@+id/previewObjectLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:text="@string/obj_preview_text_label"
+                            android:textColor="@color/text_primary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <!-- Crisp Selection Frame Border -->
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_margin="4dp"
+                            android:background="@drawable/bg_card_selected" />
+
+                        <!-- Minimal Corner Handles -->
+                        <View
+                            android:layout_width="10dp"
+                            android:layout_height="10dp"
+                            android:layout_gravity="top|start"
+                            android:background="@drawable/bg_pill_primary" />
+
+                        <View
+                            android:layout_width="10dp"
+                            android:layout_height="10dp"
+                            android:layout_gravity="top|end"
+                            android:background="@drawable/bg_pill_primary" />
+
+                        <View
+                            android:layout_width="10dp"
+                            android:layout_height="10dp"
+                            android:layout_gravity="bottom|start"
+                            android:background="@drawable/bg_pill_primary" />
+
+                        <View
+                            android:layout_width="10dp"
+                            android:layout_height="10dp"
+                            android:layout_gravity="bottom|end"
+                            android:background="@drawable/bg_pill_primary" />
+                    </FrameLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
+
+            <!-- Contextual Object Control Toolbar (floats over workspace without resizing canvas) -->
+            <FrameLayout
+                android:id="@+id/objectToolbarContainer"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginBottom="8dp"
+                android:elevation="8dp"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent">
+
+                <include
+                    android:id="@+id/objectToolbarInclude"
+                    layout="@layout/include_object_toolbar" />
+            </FrameLayout>
+
+            <!-- Fullscreen Exit Pill -->
+            <LinearLayout
+                android:id="@+id/btnExitFullscreen"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginBottom="20dp"
+                android:background="@drawable/bg_pill_white"
+                android:clickable="true"
+                android:elevation="4dp"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="@string/action_exit_fullscreen"
+                    android:src="@drawable/ic_close"
+                    app:tint="@color/text_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/action_exit_fullscreen"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <!-- Bottom Studio Chrome (Pure White) -->
+        <LinearLayout
+            android:id="@+id/bottomChrome"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/surface_primary"
+            android:elevation="8dp"
+            android:orientation="vertical">
+
+            <!-- Crisp Top Hairline Divider -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/divider_hairline" />
+
+            <!-- Contextual Shape Properties Panel (hidden unless editing shape properties preview) -->
+            <include
+                android:id="@+id/shapePropertiesInclude"
+                layout="@layout/include_shape_properties"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
+            <!-- 5 Horizontally Scrollable Editing Category Panels -->
+            <FrameLayout
+                android:id="@+id/studioPanelContainer"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/bottom_panel_height"
+                android:background="@color/surface_primary">
+
+                <include
+                    android:id="@+id/panelDesign"
+                    layout="@layout/include_panel_design" />
+
+                <include
+                    android:id="@+id/panelText"
+                    layout="@layout/include_panel_text"
+                    android:visibility="gone" />
+
+                <include
+                    android:id="@+id/panelShapes"
+                    layout="@layout/include_panel_shapes"
+                    android:visibility="gone" />
+
+                <include
+                    android:id="@+id/panelImage"
+                    layout="@layout/include_panel_image"
+                    android:visibility="gone" />
+
+                <include
+                    android:id="@+id/panelEffects"
+                    layout="@layout/include_panel_effects"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <!-- Subtle Divider above Bottom Navigation -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/divider_hairline" />
+
+            <!-- 5-Category Bottom Navigation Bar (Navigation Bar Inset Applied Programmatically) -->
+            <include
+                android:id="@+id/bottomNavInclude"
+                layout="@layout/include_bottom_nav"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Slide-Over Layers Management Panel -->
+    <include
+        android:id="@+id/layersOverlayInclude"
+        layout="@layout/include_layers_panel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+</FrameLayout>

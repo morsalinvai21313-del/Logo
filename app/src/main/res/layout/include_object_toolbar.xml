@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/objectToolbarRoot"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/object_bar_height"
+    android:background="@drawable/bg_card_rounded"
+    android:elevation="4dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="4dp"
+    android:paddingEnd="4dp">
+
+    <LinearLayout
+        android:id="@+id/btnObjEdit"
+        style="@style/Lumina.ObjectAction"
+        android:contentDescription="@string/obj_edit">
+        <ImageView
+            style="@style/Lumina.ObjectActionIcon"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_edit" />
+        <TextView
+            style="@style/Lumina.ObjectActionLabel"
+            android:text="@string/obj_edit" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/btnObjDelete"
+        style="@style/Lumina.ObjectAction"
+        android:contentDescription="@string/obj_delete">
+        <ImageView
+            style="@style/Lumina.ObjectActionIcon"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_delete"
+            app:tint="@color/danger" />
+        <TextView
+            style="@style/Lumina.ObjectActionLabel"
+            android:text="@string/obj_delete"
+            android:textColor="@color/danger" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/btnObjCopy"
+        style="@style/Lumina.ObjectAction"
+        android:contentDescription="@string/obj_copy">
+        <ImageView
+            style="@style/Lumina.ObjectActionIcon"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_copy" />
+        <TextView
+            style="@style/Lumina.ObjectActionLabel"
+            android:text="@string/obj_copy" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/btnObjFront"
+        style="@style/Lumina.ObjectAction"
+        android:contentDescription="@string/obj_to_front">
+        <ImageView
+            style="@style/Lumina.ObjectActionIcon"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_to_front" />
+        <TextView
+            style="@style/Lumina.ObjectActionLabel"
+            android:text="@string/obj_to_front" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/btnObjBack"
+        style="@style/Lumina.ObjectAction"
+        android:contentDescription="@string/obj_to_back">
+        <ImageView
+            style="@style/Lumina.ObjectActionIcon"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_to_back" />
+        <TextView
+            style="@style/Lumina.ObjectActionLabel"
+            android:text="@string/obj_to_back" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/btnObjPosition"
+        style="@style/Lumina.ObjectAction"
+        android:contentDescription="@string/obj_position">
+        <ImageView
+            style="@style/Lumina.ObjectActionIcon"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_position" />
+        <TextView
+            style="@style/Lumina.ObjectActionLabel"
+            android:text="@string/obj_position" />
+    </LinearLayout>
+
+</LinearLayout>

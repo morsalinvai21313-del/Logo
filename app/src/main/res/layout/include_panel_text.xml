@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scrollTextPanel"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout android:id="@+id/toolTextEdit" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_edit" android:src="@drawable/ic_edit" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_edit" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextFont" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_font" android:src="@drawable/ic_font" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_font" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextSize" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_text_size" android:src="@drawable/ic_text_size" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_text_size" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextColor" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_color" android:src="@drawable/ic_color_fill" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_color" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextBgColor" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_bg_color" android:src="@drawable/ic_bg_color" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_bg_color" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextPadding" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_padding" android:src="@drawable/ic_padding" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_padding" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextTexture" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_texture" android:src="@drawable/ic_texture" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_texture" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextOpacity" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_opacity" android:src="@drawable/ic_opacity" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_opacity" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextShadow" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_shadow" android:src="@drawable/ic_shadow" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_shadow" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextInnerShadow" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_inner_shadow" android:src="@drawable/ic_inner_shadow" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_inner_shadow" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextStroke" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_stroke" android:src="@drawable/ic_stroke" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_stroke" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextEmboss" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_emboss" android:src="@drawable/ic_emboss" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_emboss" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextAlign" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_alignment" android:src="@drawable/ic_align" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_alignment" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextRelPos" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_relative_position" android:src="@drawable/ic_rel_position" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_relative_position" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextStyle" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_style" android:src="@drawable/ic_style_bold" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_style" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextCurve" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_curve" android:src="@drawable/ic_curve" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_curve" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextSpacing" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_spacing" android:src="@drawable/ic_spacing" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_spacing" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextLineSpacing" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_line_spacing" android:src="@drawable/ic_line_spacing" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_line_spacing" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextMask" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_mask" android:src="@drawable/ic_mask" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_mask" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextPerspective" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_perspective" android:src="@drawable/ic_perspective" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_perspective" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolText3dRotate" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_3d_rotate" android:src="@drawable/ic_3d_rotate" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_3d_rotate" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolText3d" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_3d_text" android:src="@drawable/ic_3d_text" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_3d_text" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/toolTextReflection" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_reflection" android:src="@drawable/ic_reflection" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_reflection" />
+        </LinearLayout>
+
+    </LinearLayout>
+</HorizontalScrollView>

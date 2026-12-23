@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bottomNavRoot"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/bottom_nav_height"
+    android:background="@color/surface_primary"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="4dp"
+    android:paddingEnd="4dp">
+
+    <!-- 1. Design / Presets -->
+    <LinearLayout
+        android:id="@+id/navTabDesign"
+        style="@style/Lumina.BottomNavItem"
+        android:contentDescription="@string/nav_design">
+
+        <FrameLayout
+            android:id="@+id/navPillDesign"
+            android:layout_width="48dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_pill_accent_soft">
+
+            <ImageView
+                android:id="@+id/navIconDesign"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/nav_design"
+                android:src="@drawable/ic_nav_design"
+                app:tint="@color/accent_primary" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/navLabelDesign"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/nav_design"
+            android:textColor="@color/accent_primary"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 2. Text Studio -->
+    <LinearLayout
+        android:id="@+id/navTabText"
+        style="@style/Lumina.BottomNavItem"
+        android:contentDescription="@string/nav_text">
+
+        <FrameLayout
+            android:id="@+id/navPillText"
+            android:layout_width="48dp"
+            android:layout_height="30dp">
+
+            <ImageView
+                android:id="@+id/navIconText"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/nav_text"
+                android:src="@drawable/ic_nav_text"
+                app:tint="@color/text_secondary" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/navLabelText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/nav_text"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- 3. Shapes Studio -->
+    <LinearLayout
+        android:id="@+id/navTabShapes"
+        style="@style/Lumina.BottomNavItem"
+        android:contentDescription="@string/nav_shapes">
+
+        <FrameLayout
+            android:id="@+id/navPillShapes"
+            android:layout_width="48dp"
+            android:layout_height="30dp">
+
+            <ImageView
+                android:id="@+id/navIconShapes"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/nav_shapes"
+                android:src="@drawable/ic_nav_shapes"
+                app:tint="@color/text_secondary" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/navLabelShapes"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/nav_shapes"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- 4. Image Tools -->
+    <LinearLayout
+        android:id="@+id/navTabImage"
+        style="@style/Lumina.BottomNavItem"
+        android:contentDescription="@string/nav_image">
+
+        <FrameLayout
+            android:id="@+id/navPillImage"
+            android:layout_width="48dp"
+            android:layout_height="30dp">
+
+            <ImageView
+                android:id="@+id/navIconImage"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/nav_image"
+                android:src="@drawable/ic_nav_image"
+                app:tint="@color/text_secondary" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/navLabelImage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/nav_image"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- 5. Effects Studio -->
+    <LinearLayout
+        android:id="@+id/navTabEffects"
+        style="@style/Lumina.BottomNavItem"
+        android:contentDescription="@string/nav_effects">
+
+        <FrameLayout
+            android:id="@+id/navPillEffects"
+            android:layout_width="48dp"
+            android:layout_height="30dp">
+
+            <ImageView
+                android:id="@+id/navIconEffects"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/nav_effects"
+                android:src="@drawable/ic_nav_effects"
+                app:tint="@color/text_secondary" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/navLabelEffects"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/nav_effects"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+</LinearLayout>

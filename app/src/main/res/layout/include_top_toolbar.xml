@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/topToolbarRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/surface_primary"
+    android:elevation="2dp"
+    android:orientation="vertical">
+
+    <!-- Row 1: Brand Wordmark + Grouped Primary Actions (Aligned 12dp Left/Right) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+
+        <!-- Original Studio Brand Wordmark (safe left margin so dot never clips) -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/topBrandDot"
+                android:layout_width="9dp"
+                android:layout_height="9dp"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_pill_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:letterSpacing="-0.02"
+                android:text="@string/app_name"
+                android:textColor="@color/text_primary"
+                android:textSize="17.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_pill_subtle"
+                android:paddingStart="8dp"
+                android:paddingTop="2dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="2dp"
+                android:text="@string/phase_badge"
+                android:textColor="@color/text_secondary"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Clean Pill Group for +, Save, Share, More -->
+        <LinearLayout
+            android:id="@+id/topPrimaryActionsGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_pill_subtle"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp">
+
+            <ImageButton
+                android:id="@+id/btnTopAdd"
+                style="@style/Lumina.TopIconButton"
+                android:layout_width="40dp"
+                android:layout_height="34dp"
+                android:contentDescription="@string/action_add"
+                android:padding="8dp"
+                android:src="@drawable/ic_add" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="16dp"
+                android:background="@color/divider_hairline" />
+
+            <ImageButton
+                android:id="@+id/btnTopSave"
+                style="@style/Lumina.TopIconButton"
+                android:layout_width="40dp"
+                android:layout_height="34dp"
+                android:contentDescription="@string/action_save"
+                android:padding="8dp"
+                android:src="@drawable/ic_save" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="16dp"
+                android:background="@color/divider_hairline" />
+
+            <ImageButton
+                android:id="@+id/btnTopShare"
+                style="@style/Lumina.TopIconButton"
+                android:layout_width="40dp"
+                android:layout_height="34dp"
+                android:contentDescription="@string/action_share"
+                android:padding="8dp"
+                android:src="@drawable/ic_share" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="16dp"
+                android:background="@color/divider_hairline" />
+
+            <ImageButton
+                android:id="@+id/btnTopMore"
+                style="@style/Lumina.TopIconButton"
+                android:layout_width="38dp"
+                android:layout_height="34dp"
+                android:contentDescription="@string/action_more"
+                android:padding="8dp"
+                android:src="@drawable/ic_more_vert" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Ultra-subtle inner separator -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:background="@color/surface_subtle" />
+
+    <!-- Row 2: Balanced Line-by-Line Studio Controls (Aligned 12dp Left/Right) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+
+        <!-- Left History Pill: Undo | Redo -->
+        <LinearLayout
+            android:id="@+id/topHistoryGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_pill_subtle"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp">
+
+            <ImageButton
+                android:id="@+id/btnTopUndo"
+                style="@style/Lumina.TopIconButton"
+                android:layout_width="40dp"
+                android:layout_height="32dp"
+                android:contentDescription="@string/action_undo"
+                android:padding="7dp"
+                android:src="@drawable/ic_undo" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="16dp"
+                android:background="@color/divider_hairline" />
+
+            <ImageButton
+                android:id="@+id/btnTopRedo"
+                style="@style/Lumina.TopIconButton"
+                android:layout_width="40dp"
+                android:layout_height="32dp"
+                android:contentDescription="@string/action_redo"
+                android:padding="7dp"
+                android:src="@drawable/ic_redo" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Center View Tools Pill: Zoom | Grid -->
+        <LinearLayout
+            android:id="@+id/topViewToolsGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_pill_subtle"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp">
+
+            <ImageButton
+                android:id="@+id/btnTopZoom"
+                style="@style/Lumina.TopIconButton"
+                android:layout_width="40dp"
+                android:layout_height="32dp"
+                android:contentDescription="@string/action_zoom"
+                android:padding="7dp"
+                android:src="@drawable/ic_zoom" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="16dp"
+                android:background="@color/divider_hairline" />
+
+            <ImageButton
+                android:id="@+id/btnTopGrid"
+                style="@style/Lumina.TopIconButton"
+                android:layout_width="40dp"
+                android:layout_height="32dp"
+                android:contentDescription="@string/action_grid"
+                android:padding="7dp"
+                android:src="@drawable/ic_grid" />
+        </LinearLayout>
+
+        <!-- Right Layers Pill with crisp count badge -->
+        <FrameLayout
+            android:id="@+id/btnTopLayersContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical">
+
+            <LinearLayout
+                android:id="@+id/pillTopLayers"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_gravity="center_vertical"
+                android:background="@drawable/bg_pill_subtle"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="11dp"
+                android:paddingEnd="11dp">
+
+                <ImageView
+                    android:id="@+id/imgTopLayers"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@string/action_layers"
+                    android:src="@drawable/ic_layers"
+                    app:tint="@color/text_primary" />
+
+                <TextView
+                    android:id="@+id/txtLayersBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:maxLines="1"
+                    android:text="@string/action_layers"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Bottom Hairline Border -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/divider_hairline" />
+</LinearLayout>

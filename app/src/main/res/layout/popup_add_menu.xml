@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="170dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_card_rounded"
+    android:elevation="10dp"
+    android:orientation="vertical"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
+
+    <LinearLayout android:id="@+id/menuAddText" style="@style/Lumina.MenuRow">
+        <ImageView style="@style/Lumina.MenuRowIcon" android:contentDescription="@null" android:src="@drawable/ic_nav_text" />
+        <TextView style="@style/Lumina.MenuRowLabel" android:text="@string/menu_add_text" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/menuAddDate" style="@style/Lumina.MenuRow">
+        <ImageView style="@style/Lumina.MenuRowIcon" android:contentDescription="@null" android:src="@drawable/ic_calendar" />
+        <TextView style="@style/Lumina.MenuRowLabel" android:text="@string/menu_add_date" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/menuAddSticker" style="@style/Lumina.MenuRow">
+        <ImageView style="@style/Lumina.MenuRowIcon" android:contentDescription="@null" android:src="@drawable/ic_sticker" />
+        <TextView style="@style/Lumina.MenuRowLabel" android:text="@string/menu_add_sticker" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/menuAddShape" style="@style/Lumina.MenuRow">
+        <ImageView style="@style/Lumina.MenuRowIcon" android:contentDescription="@null" android:src="@drawable/ic_shapes_group" />
+        <TextView style="@style/Lumina.MenuRowLabel" android:text="@string/menu_add_shape" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:background="@color/divider_hairline" />
+
+    <LinearLayout android:id="@+id/menuAddGallery" style="@style/Lumina.MenuRow">
+        <ImageView style="@style/Lumina.MenuRowIcon" android:contentDescription="@null" android:src="@drawable/ic_nav_image" />
+        <TextView style="@style/Lumina.MenuRowLabel" android:text="@string/menu_add_gallery" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/menuAddDraw" style="@style/Lumina.MenuRow">
+        <ImageView style="@style/Lumina.MenuRowIcon" android:contentDescription="@null" android:src="@drawable/ic_brush" />
+        <TextView style="@style/Lumina.MenuRowLabel" android:text="@string/menu_add_draw" />
+    </LinearLayout>
+
+</LinearLayout>
