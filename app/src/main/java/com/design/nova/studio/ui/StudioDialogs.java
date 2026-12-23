@@ -59,7 +59,25 @@ public final class StudioDialogs {
                 new ShapeOption(R.string.shape_tag_chevron, R.drawable.shape_chevron_tag),
                 new ShapeOption(R.string.shape_tag_pill, R.drawable.shape_pill_tag),
                 new ShapeOption(R.string.shape_teardrop, R.drawable.shape_teardrop),
-                new ShapeOption(R.string.shape_custom, R.drawable.shape_custom)
+                new ShapeOption(R.string.shape_custom, R.drawable.shape_custom),
+                new ShapeOption(R.string.shape_wire_tetrahedron, R.drawable.shape_wire_tetrahedron),
+                new ShapeOption(R.string.shape_wire_cube, R.drawable.shape_wire_cube),
+                new ShapeOption(R.string.shape_wire_octahedron, R.drawable.shape_wire_octahedron),
+                new ShapeOption(R.string.shape_wire_nested_diamond, R.drawable.shape_wire_nested_diamond),
+                new ShapeOption(R.string.shape_wire_dodecahedron, R.drawable.shape_wire_dodecahedron),
+                new ShapeOption(R.string.shape_wire_icosahedron, R.drawable.shape_wire_icosahedron),
+                new ShapeOption(R.string.shape_wire_star_poly, R.drawable.shape_wire_star_poly),
+                new ShapeOption(R.string.shape_wire_sphere, R.drawable.shape_wire_sphere),
+                new ShapeOption(R.string.shape_wire_cube_front, R.drawable.shape_wire_cube_front),
+                new ShapeOption(R.string.shape_wire_prism_ramp, R.drawable.shape_wire_prism_ramp),
+                new ShapeOption(R.string.shape_wire_prism_tent, R.drawable.shape_wire_prism_tent),
+                new ShapeOption(R.string.shape_wire_cylinder, R.drawable.shape_wire_cylinder),
+                new ShapeOption(R.string.shape_wire_tall_box, R.drawable.shape_wire_tall_box),
+                new ShapeOption(R.string.shape_wire_pyramid, R.drawable.shape_wire_pyramid),
+                new ShapeOption(R.string.shape_wire_cone, R.drawable.shape_wire_cone),
+                new ShapeOption(R.string.shape_wire_slab, R.drawable.shape_wire_slab),
+                new ShapeOption(R.string.shape_wire_hex_prism, R.drawable.shape_wire_hex_prism),
+                new ShapeOption(R.string.shape_wire_hex_pyramid, R.drawable.shape_wire_hex_pyramid)
         );
     }
 
@@ -98,7 +116,9 @@ public final class StudioDialogs {
         EditText inputWidth = dialog.findViewById(R.id.inputCanvasWidth);
         EditText inputHeight = dialog.findViewById(R.id.inputCanvasHeight);
         TextView txtRatio = dialog.findViewById(R.id.txtCanvasAspectRatio);
-        android.widget.Spinner spinner = dialog.findViewById(R.id.spinnerCanvasPreset);
+        View btnPresetPicker = dialog.findViewById(R.id.btnCanvasPresetPicker);
+        TextView txtPresetName = dialog.findViewById(R.id.txtSelectedCanvasPreset);
+        TextView txtPresetDims = dialog.findViewById(R.id.txtSelectedCanvasDims);
         TextView btnApply = dialog.findViewById(R.id.btnSizeApply);
         btnApply.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
                 theme.accent, theme.accent, Math.round(12 * context.getResources().getDisplayMetrics().density), 0));
@@ -109,15 +129,27 @@ public final class StudioDialogs {
 
         final String[] presetLabels = {
                 "Custom",
-                "Square (1080 × 1080)",
-                "Profile Picture (1000 × 1000)",
-                "YouTube Thumbnail (1280 × 720)",
-                "YouTube Channel Banner (2560 × 1440)",
-                "Facebook Cover Art (820 × 312)",
-                "Twitter / X Header (1500 × 500)",
-                "Instagram Story / Reels (1080 × 1920)",
-                "Social Post 4:5 (1080 × 1350)",
-                "Poster A4 HD (1414 × 2000)"
+                "Square 1:1",
+                "Profile 1:1",
+                "YT Thumb",
+                "YT Banner",
+                "FB Cover",
+                "X Header",
+                "Story 9:16",
+                "Post 4:5",
+                "Poster A4"
+        };
+        final String[] presetDimHints = {
+                "",
+                "1080×1080",
+                "1000×1000",
+                "1280×720",
+                "2560×1440",
+                "820×312",
+                "1500×500",
+                "1080×1920",
+                "1080×1350",
+                "1414×2000"
         };
         final int[][] presetSizes = {
                 {0, 0},
@@ -132,11 +164,14 @@ public final class StudioDialogs {
                 {1414, 2000}
         };
 
-        android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
-                context, android.R.layout.simple_spinner_dropdown_item, presetLabels);
-        spinner.setAdapter(adapter);
-
         final boolean[] programmatic = {false};
+        final int[] selectedPresetIdx = {0};
+
+        Runnable syncPresetLabel = () -> {
+            int idx = selectedPresetIdx[0];
+            txtPresetName.setText(presetLabels[idx]);
+            txtPresetDims.setText(presetDimHints[idx]);
+        };
 
         Runnable updateRatio = () -> {
             int w = parsePositive(inputWidth.getText().toString(), currentWidth);
@@ -148,31 +183,28 @@ public final class StudioDialogs {
         inputHeight.setText(String.valueOf(currentHeight));
         updateRatio.run();
 
-        int matchedIdx = 0;
         for (int i = 1; i < presetSizes.length; i++) {
             if (presetSizes[i][0] == currentWidth && presetSizes[i][1] == currentHeight) {
-                matchedIdx = i;
+                selectedPresetIdx[0] = i;
                 break;
             }
         }
-        programmatic[0] = true;
-        spinner.setSelection(matchedIdx, false);
-        programmatic[0] = false;
+        syncPresetLabel.run();
 
-        spinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
-                if (programmatic[0] || position <= 0) return;
-                programmatic[0] = true;
-                inputWidth.setText(String.valueOf(presetSizes[position][0]));
-                inputHeight.setText(String.valueOf(presetSizes[position][1]));
-                programmatic[0] = false;
-                updateRatio.run();
-            }
-
-            @Override
-            public void onNothingSelected(android.widget.AdapterView<?> parent) {}
-        });
+        btnPresetPicker.setOnClickListener(v ->
+                com.design.nova.studio.dialogs.ExportDialog.showSlimDropdown(
+                        context, btnPresetPicker, presetLabels, presetDimHints,
+                        selectedPresetIdx[0], 204, theme, pos -> {
+                            selectedPresetIdx[0] = pos;
+                            syncPresetLabel.run();
+                            if (pos > 0) {
+                                programmatic[0] = true;
+                                inputWidth.setText(String.valueOf(presetSizes[pos][0]));
+                                inputHeight.setText(String.valueOf(presetSizes[pos][1]));
+                                programmatic[0] = false;
+                                updateRatio.run();
+                            }
+                        }));
 
         android.text.TextWatcher watcher = new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -189,10 +221,9 @@ public final class StudioDialogs {
                         break;
                     }
                 }
-                if (spinner.getSelectedItemPosition() != match) {
-                    programmatic[0] = true;
-                    spinner.setSelection(match, false);
-                    programmatic[0] = false;
+                if (selectedPresetIdx[0] != match) {
+                    selectedPresetIdx[0] = match;
+                    syncPresetLabel.run();
                 }
             }
         };

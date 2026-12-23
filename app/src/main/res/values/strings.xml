@@ -127,6 +127,24 @@
     <string name="shape_tag_pill">Pill</string>
     <string name="shape_teardrop">Teardrop</string>
     <string name="shape_custom">Custom</string>
+    <string name="shape_wire_tetrahedron">Tetrahedron</string>
+    <string name="shape_wire_cube">Iso Cube</string>
+    <string name="shape_wire_octahedron">Octahedron</string>
+    <string name="shape_wire_nested_diamond">Nested Dia</string>
+    <string name="shape_wire_dodecahedron">Dodecahedron</string>
+    <string name="shape_wire_icosahedron">Icosahedron</string>
+    <string name="shape_wire_star_poly">Sacred Star</string>
+    <string name="shape_wire_sphere">3D Globe</string>
+    <string name="shape_wire_cube_front">3D Cube</string>
+    <string name="shape_wire_prism_ramp">Ramp Prism</string>
+    <string name="shape_wire_prism_tent">Tent Prism</string>
+    <string name="shape_wire_cylinder">Cylinder</string>
+    <string name="shape_wire_tall_box">Tall Box</string>
+    <string name="shape_wire_pyramid">Pyramid</string>
+    <string name="shape_wire_cone">3D Cone</string>
+    <string name="shape_wire_slab">3D Slab</string>
+    <string name="shape_wire_hex_prism">Hex Prism</string>
+    <string name="shape_wire_hex_pyramid">Hex Pyramid</string>
     <string name="shape_props_title">Shape Properties</string>
     <string name="shape_props_radius">Corner Radius: %1$d%%</string>
     <string name="shape_props_fill">Fill</string>
@@ -192,7 +210,7 @@
 
     <!-- About Dialog -->
     <string name="about_version">Version 2.0 • Designova Studio Editor</string>
-    <string name="about_description">A minimalist, full-featured Android photo and graphic design editor crafted in Java and native XML. Supports layers, merge, Bangla &amp; custom fonts, curved text, gradients, textures, 23 vector shapes, drawing, filters, crop, masks, interactive eyedropper background removal, .dsn projects, autosave, and transparent PNG/JPEG export.</string>
+    <string name="about_description">A minimalist, full-featured Android photo and graphic design editor crafted in Java and native XML. Supports layers, merge, Bangla &amp; custom fonts, curved text, gradients, textures, 41 vector &amp; 3D wireframe shapes, drawing, filters, crop, masks, interactive eyedropper background removal, strong 3D emboss, .dsn projects, autosave, and transparent PNG/JPEG/PDF export.</string>
 
     <!-- Splash Screen -->
     <string name="splash_tagline">Photo &amp; Graphic Studio</string>

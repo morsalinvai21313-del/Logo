@@ -472,18 +472,17 @@ public final class EditorToolActions {
                 "Pick Shadow Color",
                 () -> ColorPickerDialog.show(host.context(), "Shadow Color", ColorSpec.solid(sc.color), false, col -> {
                     sc.color = col.solidColor;
-                    sc.enabled = true;
                     host.redrawCanvasAndSync();
                 }),
                 Arrays.asList(
                         new SliderSpec("Blur Radius", 0, 60, Math.round(sc.blur), " px", v -> {
-                            sc.blur = v; sc.enabled = true; host.redrawCanvasAndSync();
+                            sc.blur = v; host.redrawCanvasAndSync();
                         }),
                         new SliderSpec("Offset X", -40, 40, Math.round(sc.offsetX), " px", v -> {
-                            sc.offsetX = v; sc.enabled = true; host.redrawCanvasAndSync();
+                            sc.offsetX = v; host.redrawCanvasAndSync();
                         }),
                         new SliderSpec("Offset Y", -40, 40, Math.round(sc.offsetY), " px", v -> {
-                            sc.offsetY = v; sc.enabled = true; host.redrawCanvasAndSync();
+                            sc.offsetY = v; host.redrawCanvasAndSync();
                         })
                 ),
                 enabled -> { sc.enabled = enabled; host.redrawCanvasAndSync(); },
@@ -500,15 +499,14 @@ public final class EditorToolActions {
                 "Pick Stroke Color",
                 () -> ColorPickerDialog.show(host.context(), "Stroke Color", ColorSpec.solid(l.stroke.color), false, col -> {
                     l.stroke.color = col.solidColor;
-                    l.stroke.enabled = true;
                     host.redrawCanvasAndSync();
                 }),
                 Arrays.asList(
                         new SliderSpec("Stroke Width", 0, 40, Math.round(l.stroke.width), " px", v -> {
-                            l.stroke.width = v; l.stroke.enabled = v > 0; host.redrawCanvasAndSync();
+                            l.stroke.width = v; host.redrawCanvasAndSync();
                         }),
                         new SliderSpec("Style (0 Solid, 1 Dash, 2 Dot)", 0, 2, l.stroke.dashStyle, "", v -> {
-                            l.stroke.dashStyle = v; l.stroke.enabled = true; host.redrawCanvasAndSync();
+                            l.stroke.dashStyle = v; host.redrawCanvasAndSync();
                         })
                 ),
                 enabled -> { l.stroke.enabled = enabled; host.redrawCanvasAndSync(); },
@@ -519,17 +517,23 @@ public final class EditorToolActions {
     public static void openEmboss(Host host, LayerModel l) {
         String before = host.project().toJsonString();
         host.beginHistory();
-        StudioFeatureDialogs.showSlidersDialog(host.context(), "Emboss & Bevel",
+        StudioFeatureDialogs.showSlidersDialog(host.context(), "3D Emboss & Bevel",
                 true, l.emboss.enabled, null, null,
                 Arrays.asList(
                         new SliderSpec("Light Angle", 0, 360, Math.round(l.emboss.lightAngleDeg), "°", v -> {
-                            l.emboss.lightAngleDeg = v; l.emboss.enabled = true; host.redrawCanvasAndSync();
+                            l.emboss.lightAngleDeg = v; host.redrawCanvasAndSync();
                         }),
-                        new SliderSpec("Bevel", 1, 20, Math.round(l.emboss.bevel), " px", v -> {
-                            l.emboss.bevel = v; l.emboss.enabled = true; host.redrawCanvasAndSync();
+                        new SliderSpec("Intensity", 10, 100, Math.round(l.emboss.intensity * 100), "%", v -> {
+                            l.emboss.intensity = v / 100f; host.redrawCanvasAndSync();
                         }),
-                        new SliderSpec("Ambient", 10, 100, Math.round(l.emboss.ambient * 100), "%", v -> {
-                            l.emboss.ambient = v / 100f; l.emboss.enabled = true; host.redrawCanvasAndSync();
+                        new SliderSpec("Bevel Size", 1, 20, Math.round(l.emboss.bevel), " px", v -> {
+                            l.emboss.bevel = v; host.redrawCanvasAndSync();
+                        }),
+                        new SliderSpec("Specular Shine", 10, 100, Math.round(Math.min(100f, l.emboss.specular * 10f)), "%", v -> {
+                            l.emboss.specular = v / 10f; host.redrawCanvasAndSync();
+                        }),
+                        new SliderSpec("Ambient Shadow", 10, 100, Math.round(l.emboss.ambient * 100), "%", v -> {
+                            l.emboss.ambient = v / 100f; host.redrawCanvasAndSync();
                         })
                 ),
                 enabled -> { l.emboss.enabled = enabled; host.redrawCanvasAndSync(); },
@@ -589,7 +593,7 @@ public final class EditorToolActions {
         StudioFeatureDialogs.showSlidersDialog(host.context(), "Reflection",
                 true, l.reflectionEnabled, null, null,
                 Collections.singletonList(new SliderSpec("Vertical Offset", -60, 80, Math.round(l.reflectionOffset), " px", v -> {
-                    l.reflectionOffset = v; l.reflectionEnabled = true; host.redrawCanvasAndSync();
+                    l.reflectionOffset = v; host.redrawCanvasAndSync();
                 })),
                 enabled -> { l.reflectionEnabled = enabled; host.redrawCanvasAndSync(); },
                 host::commitHistory,
@@ -602,16 +606,16 @@ public final class EditorToolActions {
         StudioFeatureDialogs.showSlidersDialog(host.context(), "Text Background Pill",
                 true, tl.bgEnabled, "Pick Background Color",
                 () -> ColorPickerDialog.show(host.context(), "Text Background", tl.bgColor, true, c -> {
-                    tl.bgColor = c; tl.bgEnabled = true;
+                    tl.bgColor = c;
                     LayerRenderer.measureTextLayerBounds(host.context(), tl);
                     host.redrawCanvasAndSync();
                 }),
                 Arrays.asList(
                         new SliderSpec("Corner Radius", 0, 120, Math.round(tl.bgRadius), " px", v -> {
-                            tl.bgRadius = v; tl.bgEnabled = true; host.redrawCanvasAndSync();
+                            tl.bgRadius = v; host.redrawCanvasAndSync();
                         }),
                         new SliderSpec("Opacity", 10, 100, Math.round(tl.bgOpacity * 100), "%", v -> {
-                            tl.bgOpacity = v / 100f; tl.bgEnabled = true; host.redrawCanvasAndSync();
+                            tl.bgOpacity = v / 100f; host.redrawCanvasAndSync();
                         })
                 ),
                 enabled -> {
@@ -630,16 +634,16 @@ public final class EditorToolActions {
                 true, tl.bgEnabled, null, null,
                 Arrays.asList(
                         new SliderSpec("Left", 0, 120, Math.round(tl.bgPadLeft), " px", v -> {
-                            tl.bgPadLeft = v; tl.bgEnabled = true; LayerRenderer.measureTextLayerBounds(host.context(), tl); host.redrawCanvasAndSync();
+                            tl.bgPadLeft = v; LayerRenderer.measureTextLayerBounds(host.context(), tl); host.redrawCanvasAndSync();
                         }),
                         new SliderSpec("Right", 0, 120, Math.round(tl.bgPadRight), " px", v -> {
-                            tl.bgPadRight = v; tl.bgEnabled = true; LayerRenderer.measureTextLayerBounds(host.context(), tl); host.redrawCanvasAndSync();
+                            tl.bgPadRight = v; LayerRenderer.measureTextLayerBounds(host.context(), tl); host.redrawCanvasAndSync();
                         }),
                         new SliderSpec("Top", 0, 100, Math.round(tl.bgPadTop), " px", v -> {
-                            tl.bgPadTop = v; tl.bgEnabled = true; LayerRenderer.measureTextLayerBounds(host.context(), tl); host.redrawCanvasAndSync();
+                            tl.bgPadTop = v; LayerRenderer.measureTextLayerBounds(host.context(), tl); host.redrawCanvasAndSync();
                         }),
                         new SliderSpec("Bottom", 0, 100, Math.round(tl.bgPadBottom), " px", v -> {
-                            tl.bgPadBottom = v; tl.bgEnabled = true; LayerRenderer.measureTextLayerBounds(host.context(), tl); host.redrawCanvasAndSync();
+                            tl.bgPadBottom = v; LayerRenderer.measureTextLayerBounds(host.context(), tl); host.redrawCanvasAndSync();
                         })
                 ),
                 enabled -> { tl.bgEnabled = enabled; LayerRenderer.measureTextLayerBounds(host.context(), tl); host.redrawCanvasAndSync(); },

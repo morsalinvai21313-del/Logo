@@ -276,8 +276,20 @@ public final class RemoveBgDialog {
                 seek.setProgress(tolInt - 5);
             }
 
+            // Strictly gate Tolerance controls & pen UI behind the top ON/OFF switch
+            boolean en = adj.eraseColorEnabled;
+            seek.setEnabled(en);
+            minusBtn.setEnabled(en);
+            plusBtn.setEnabled(en);
+            colorBtn.setEnabled(en);
+            sliderRow.setAlpha(en ? 1f : 0.40f);
+            tolTitle.setAlpha(en ? 1f : 0.50f);
+            tolVal.setAlpha(en ? 1f : 0.50f);
+            colorBtn.setAlpha(en ? 1f : 0.45f);
+            hintText.setText(en ? " • Drag pen on any color" : " • Turn switch On first");
+
             // Style Pick Pen button
-            if (penActive[0]) {
+            if (penActive[0] && en) {
                 penBtn.setBackground(AppThemeManager.createRoundedPill(theme.accentSoft, theme.accent, dp(ctx, 12), dp(ctx, 1.5f)));
                 penLabel.setTextColor(theme.accent);
                 penIcon.setColorFilter(theme.accent);
@@ -286,15 +298,16 @@ public final class RemoveBgDialog {
                 penLabel.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
                 penIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.text_primary));
             }
-            preview.setPenActive(penActive[0]);
+            penBtn.setAlpha(en ? 1f : 0.55f);
+            preview.setPenActive(penActive[0] && en);
             preview.rebuildPreview();
         };
 
         preview.setListener(new EyedropperPreviewView.Listener() {
             @Override
             public void onColorPicked(int pickedColor, boolean finished) {
+                if (!adj.eraseColorEnabled) return;
                 adj.eraseColorValue = pickedColor | 0xFF000000;
-                adj.eraseColorEnabled = true;
                 syncVisuals.run();
                 if (finished) {
                     onLiveChange.run();
@@ -309,24 +322,29 @@ public final class RemoveBgDialog {
         });
 
         penBtn.setOnClickListener(v -> {
+            if (!adj.eraseColorEnabled) {
+                android.widget.Toast.makeText(ctx, "Turn switch ON first", android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            }
             penActive[0] = !penActive[0];
             syncVisuals.run();
         });
 
-        colorBtn.setOnClickListener(v -> ColorPickerDialog.show(ctx, "Color to Remove",
-                ColorSpec.solid(adj.eraseColorValue), false, c -> {
-                    adj.eraseColorValue = c.solidColor | 0xFF000000;
-                    adj.eraseColorEnabled = true;
-                    syncVisuals.run();
-                    onLiveChange.run();
-                }));
+        colorBtn.setOnClickListener(v -> {
+            if (!adj.eraseColorEnabled) return;
+            ColorPickerDialog.show(ctx, "Color to Remove",
+                    ColorSpec.solid(adj.eraseColorValue), false, c -> {
+                        adj.eraseColorValue = c.solidColor | 0xFF000000;
+                        syncVisuals.run();
+                        onLiveChange.run();
+                    });
+        });
 
         seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
-                if (!fromUser) return;
+                if (!fromUser || !adj.eraseColorEnabled) return;
                 adj.eraseColorTolerance = progress + 5;
-                adj.eraseColorEnabled = true;
                 syncVisuals.run();
             }
 
@@ -334,19 +352,20 @@ public final class RemoveBgDialog {
 
             @Override
             public void onStopTrackingTouch(SeekBar sb) {
+                if (!adj.eraseColorEnabled) return;
                 onLiveChange.run();
             }
         });
 
         minusBtn.setOnClickListener(v -> {
+            if (!adj.eraseColorEnabled) return;
             adj.eraseColorTolerance = Math.max(5f, adj.eraseColorTolerance - 3f);
-            adj.eraseColorEnabled = true;
             syncVisuals.run();
             onLiveChange.run();
         });
         plusBtn.setOnClickListener(v -> {
+            if (!adj.eraseColorEnabled) return;
             adj.eraseColorTolerance = Math.min(85f, adj.eraseColorTolerance + 3f);
-            adj.eraseColorEnabled = true;
             syncVisuals.run();
             onLiveChange.run();
         });

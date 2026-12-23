@@ -38,7 +38,29 @@ public final class ShapePathBuilder {
         if (drawableRes == R.drawable.shape_pill_tag) return "pill_tag";
         if (drawableRes == R.drawable.shape_teardrop) return "teardrop";
         if (drawableRes == R.drawable.shape_custom) return "custom";
+        if (drawableRes == R.drawable.shape_wire_tetrahedron) return "wire_tetrahedron";
+        if (drawableRes == R.drawable.shape_wire_cube) return "wire_cube";
+        if (drawableRes == R.drawable.shape_wire_octahedron) return "wire_octahedron";
+        if (drawableRes == R.drawable.shape_wire_nested_diamond) return "wire_nested_diamond";
+        if (drawableRes == R.drawable.shape_wire_dodecahedron) return "wire_dodecahedron";
+        if (drawableRes == R.drawable.shape_wire_icosahedron) return "wire_icosahedron";
+        if (drawableRes == R.drawable.shape_wire_star_poly) return "wire_star_poly";
+        if (drawableRes == R.drawable.shape_wire_sphere) return "wire_sphere";
+        if (drawableRes == R.drawable.shape_wire_cube_front) return "wire_cube_front";
+        if (drawableRes == R.drawable.shape_wire_prism_ramp) return "wire_prism_ramp";
+        if (drawableRes == R.drawable.shape_wire_prism_tent) return "wire_prism_tent";
+        if (drawableRes == R.drawable.shape_wire_cylinder) return "wire_cylinder";
+        if (drawableRes == R.drawable.shape_wire_tall_box) return "wire_tall_box";
+        if (drawableRes == R.drawable.shape_wire_pyramid) return "wire_pyramid";
+        if (drawableRes == R.drawable.shape_wire_cone) return "wire_cone";
+        if (drawableRes == R.drawable.shape_wire_slab) return "wire_slab";
+        if (drawableRes == R.drawable.shape_wire_hex_prism) return "wire_hex_prism";
+        if (drawableRes == R.drawable.shape_wire_hex_pyramid) return "wire_hex_pyramid";
         return "rect";
+    }
+
+    public static boolean isWireframe(String key) {
+        return key != null && key.startsWith("wire_");
     }
 
     public static Path build(String key, float w, float h, float cornerRadiusPct,
@@ -229,6 +251,204 @@ public final class ShapePathBuilder {
                         Math.max(0.2f, Math.min(0.95f, innerRadiusPct / 100f)));
                 break;
 
+            case "wire_tetrahedron":
+                // Outer triangle + internal apex spokes + nested inner triangle
+                addPoly(p, new float[]{0f, -0.88f, 0.88f, 0.72f, -0.88f, 0.72f}, hw, hh);
+                addLine(p, 0f, -0.88f, 0f, 0.22f, hw, hh);
+                addLine(p, -0.88f, 0.72f, 0f, 0.22f, hw, hh);
+                addLine(p, 0.88f, 0.72f, 0f, 0.22f, hw, hh);
+                addPoly(p, new float[]{0f, -0.52f, 0.56f, 0.54f, -0.56f, 0.54f}, hw, hh);
+                break;
+
+            case "wire_cube":
+                // Isometric cube with front Y-edges and rear hidden Y-edges
+                addRegularPoly(p, hw * 0.78f, hh * 0.88f, 6, -90f);
+                float cyTop = -0.88f;
+                float cyMid = 0.0f;
+                float cyBot = 0.88f;
+                float xR = 0.675f, yUR = -0.44f, yDR = 0.44f;
+                // Front face Y
+                addLine(p, -xR, yUR, 0f, cyMid, hw, hh);
+                addLine(p, xR, yUR, 0f, cyMid, hw, hh);
+                addLine(p, 0f, cyMid, 0f, cyBot, hw, hh);
+                // Rear internal Y
+                addLine(p, 0f, cyTop, 0f, 0.08f, hw, hh);
+                addLine(p, -xR, yDR, 0f, 0.08f, hw, hh);
+                addLine(p, xR, yDR, 0f, 0.08f, hw, hh);
+                break;
+
+            case "wire_octahedron":
+                // Diamond outer frame + vertical & horizontal cross axes
+                addPoly(p, new float[]{0f, -0.92f, 0.88f, 0f, 0f, 0.92f, -0.88f, 0f}, hw, hh);
+                addLine(p, 0f, -0.92f, 0f, 0.92f, hw, hh);
+                addLine(p, -0.88f, 0f, 0.88f, 0f, hw, hh);
+                break;
+
+            case "wire_nested_diamond":
+                // Three layered nested diamonds for 3D depth effect
+                addPoly(p, new float[]{0f, -0.92f, 0.86f, 0f, 0f, 0.92f, -0.86f, 0f}, hw, hh);
+                addPoly(p, new float[]{0f, -0.64f, 0.62f, 0.02f, 0f, 0.72f, -0.62f, 0.02f}, hw, hh);
+                addPoly(p, new float[]{0f, -0.36f, 0.36f, 0.04f, 0f, 0.46f, -0.36f, 0.04f}, hw, hh);
+                break;
+
+            case "wire_dodecahedron": {
+                // Outer decagon shell + inner pentagon + 5 radial spokes
+                addRegularPoly(p, hw * 0.86f, hh * 0.86f, 10, -90f);
+                addRegularPoly(p, hw * 0.44f, hh * 0.44f, 5, -90f);
+                for (int i = 0; i < 5; i++) {
+                    double rad = Math.toRadians(-90.0 + i * 72.0);
+                    float ox = (float) Math.cos(rad) * 0.86f;
+                    float oy = (float) Math.sin(rad) * 0.86f;
+                    float ix = (float) Math.cos(rad) * 0.44f;
+                    float iy = (float) Math.sin(rad) * 0.44f;
+                    addLine(p, ox, oy, ix, iy, hw, hh);
+                }
+                break;
+            }
+
+            case "wire_icosahedron": {
+                // Outer hexagon + central inverted triangle + triangulated spokes
+                float[][] hex = new float[6][2];
+                for (int i = 0; i < 6; i++) {
+                    double rad = Math.toRadians(-90.0 + i * 60.0);
+                    hex[i][0] = (float) Math.cos(rad) * 0.86f;
+                    hex[i][1] = (float) Math.sin(rad) * 0.86f;
+                }
+                addRegularPoly(p, hw * 0.86f, hh * 0.86f, 6, -90f);
+                float[] t0 = {0f, -0.44f}, t1 = {0.42f, 0.26f}, t2 = {-0.42f, 0.26f};
+                addPoly(p, new float[]{t0[0], t0[1], t1[0], t1[1], t2[0], t2[1]}, hw, hh);
+                addLine(p, hex[0][0], hex[0][1], t0[0], t0[1], hw, hh);
+                addLine(p, hex[1][0], hex[1][1], t0[0], t0[1], hw, hh);
+                addLine(p, hex[5][0], hex[5][1], t0[0], t0[1], hw, hh);
+                addLine(p, hex[1][0], hex[1][1], t1[0], t1[1], hw, hh);
+                addLine(p, hex[2][0], hex[2][1], t1[0], t1[1], hw, hh);
+                addLine(p, hex[3][0], hex[3][1], t1[0], t1[1], hw, hh);
+                addLine(p, hex[3][0], hex[3][1], t2[0], t2[1], hw, hh);
+                addLine(p, hex[4][0], hex[4][1], t2[0], t2[1], hw, hh);
+                addLine(p, hex[5][0], hex[5][1], t2[0], t2[1], hw, hh);
+                break;
+            }
+
+            case "wire_star_poly": {
+                // Sacred geometry hexagram inscribed inside hexagon with diagonals
+                float[][] hex = new float[6][2];
+                for (int i = 0; i < 6; i++) {
+                    double rad = Math.toRadians(-90.0 + i * 60.0);
+                    hex[i][0] = (float) Math.cos(rad) * 0.86f;
+                    hex[i][1] = (float) Math.sin(rad) * 0.86f;
+                }
+                addRegularPoly(p, hw * 0.86f, hh * 0.86f, 6, -90f);
+                addPoly(p, new float[]{hex[0][0], hex[0][1], hex[2][0], hex[2][1], hex[4][0], hex[4][1]}, hw, hh);
+                addPoly(p, new float[]{hex[1][0], hex[1][1], hex[3][0], hex[3][1], hex[5][0], hex[5][1]}, hw, hh);
+                addLine(p, hex[0][0], hex[0][1], hex[3][0], hex[3][1], hw, hh);
+                addLine(p, hex[1][0], hex[1][1], hex[4][0], hex[4][1], hw, hh);
+                addLine(p, hex[2][0], hex[2][1], hex[5][0], hex[5][1], hw, hh);
+                break;
+            }
+
+            case "wire_sphere":
+                // Outer circle + vertical meridian ellipse + horizontal equator ellipse + axes
+                p.addOval(new RectF(-hw * 0.86f, -hh * 0.86f, hw * 0.86f, hh * 0.86f), Path.Direction.CW);
+                p.addOval(new RectF(-hw * 0.42f, -hh * 0.86f, hw * 0.42f, hh * 0.86f), Path.Direction.CW);
+                p.addOval(new RectF(-hw * 0.86f, -hh * 0.36f, hw * 0.86f, hh * 0.36f), Path.Direction.CW);
+                addLine(p, 0f, -0.86f, 0f, 0.86f, hw, hh);
+                addLine(p, -0.86f, 0f, 0.86f, 0f, hw, hh);
+                break;
+
+            case "wire_cube_front":
+                // Front & back offset squares + 4 corner connectors
+                addPoly(p, new float[]{-0.76f, -0.38f, 0.36f, -0.38f, 0.36f, 0.76f, -0.76f, 0.76f}, hw, hh);
+                addPoly(p, new float[]{-0.36f, -0.76f, 0.76f, -0.76f, 0.76f, 0.38f, -0.36f, 0.38f}, hw, hh);
+                addLine(p, -0.76f, -0.38f, -0.36f, -0.76f, hw, hh);
+                addLine(p, 0.36f, -0.38f, 0.76f, -0.76f, hw, hh);
+                addLine(p, 0.36f, 0.76f, 0.76f, 0.38f, hw, hh);
+                addLine(p, -0.76f, 0.76f, -0.36f, 0.38f, hw, hh);
+                break;
+
+            case "wire_prism_ramp":
+                // Slanted 3D triangular ramp prism
+                addPoly(p, new float[]{-0.76f, 0.62f, 0.08f, -0.72f, 0.28f, 0.42f}, hw, hh);
+                addPoly(p, new float[]{-0.22f, 0.82f, 0.68f, -0.52f, 0.84f, 0.62f}, hw, hh);
+                addLine(p, -0.76f, 0.62f, -0.22f, 0.82f, hw, hh);
+                addLine(p, 0.08f, -0.72f, 0.68f, -0.52f, hw, hh);
+                addLine(p, 0.28f, 0.42f, 0.84f, 0.62f, hw, hh);
+                break;
+
+            case "wire_prism_tent":
+                // Horizontal tent-shaped triangular prism
+                addPoly(p, new float[]{-0.86f, 0.56f, -0.44f, -0.32f, -0.02f, 0.34f}, hw, hh);
+                addPoly(p, new float[]{0.06f, 0.24f, 0.46f, -0.62f, 0.86f, 0.02f}, hw, hh);
+                addLine(p, -0.86f, 0.56f, 0.06f, 0.24f, hw, hh);
+                addLine(p, -0.44f, -0.32f, 0.46f, -0.62f, hw, hh);
+                addLine(p, -0.02f, 0.34f, 0.86f, 0.02f, hw, hh);
+                break;
+
+            case "wire_cylinder":
+                // 3D wireframe cylinder with top & bottom ellipses
+                p.addOval(new RectF(-hw * 0.68f, -hh * 0.84f, hw * 0.68f, -hh * 0.38f), Path.Direction.CW);
+                p.addOval(new RectF(-hw * 0.68f, hh * 0.38f, hw * 0.68f, hh * 0.84f), Path.Direction.CW);
+                addLine(p, -0.68f, -0.61f, -0.68f, 0.61f, hw, hh);
+                addLine(p, 0.68f, -0.61f, 0.68f, 0.61f, hw, hh);
+                break;
+
+            case "wire_tall_box":
+                // Tall vertical rectangular 3D box
+                addPoly(p, new float[]{-0.52f, -0.46f, 0.22f, -0.46f, 0.22f, 0.86f, -0.52f, 0.86f}, hw, hh);
+                addPoly(p, new float[]{-0.22f, -0.86f, 0.52f, -0.86f, 0.52f, 0.46f, -0.22f, 0.46f}, hw, hh);
+                addLine(p, -0.52f, -0.46f, -0.22f, -0.86f, hw, hh);
+                addLine(p, 0.22f, -0.46f, 0.52f, -0.86f, hw, hh);
+                addLine(p, 0.22f, 0.86f, 0.52f, 0.46f, hw, hh);
+                addLine(p, -0.52f, 0.86f, -0.22f, 0.46f, hw, hh);
+                break;
+
+            case "wire_pyramid":
+                // Square-base 3D pyramid with visible back vertex
+                addPoly(p, new float[]{-0.82f, 0.48f, 0f, 0.86f, 0.82f, 0.48f, 0f, 0.14f}, hw, hh);
+                addLine(p, 0f, -0.86f, -0.82f, 0.48f, hw, hh);
+                addLine(p, 0f, -0.86f, 0f, 0.86f, hw, hh);
+                addLine(p, 0f, -0.86f, 0.82f, 0.48f, hw, hh);
+                addLine(p, 0f, -0.86f, 0f, 0.14f, hw, hh);
+                break;
+
+            case "wire_cone":
+                // 3D wireframe cone
+                p.addOval(new RectF(-hw * 0.68f, hh * 0.36f, hw * 0.68f, hh * 0.86f), Path.Direction.CW);
+                addLine(p, 0f, -0.86f, -0.68f, 0.61f, hw, hh);
+                addLine(p, 0f, -0.86f, 0.68f, 0.61f, hw, hh);
+                break;
+
+            case "wire_slab":
+                // Flat horizontal 3D slab/plate
+                addPoly(p, new float[]{-0.86f, -0.06f, 0.46f, -0.06f, 0.46f, 0.56f, -0.86f, 0.56f}, hw, hh);
+                addPoly(p, new float[]{-0.46f, -0.56f, 0.86f, -0.56f, 0.86f, 0.06f, -0.46f, 0.06f}, hw, hh);
+                addLine(p, -0.86f, -0.06f, -0.46f, -0.56f, hw, hh);
+                addLine(p, 0.46f, -0.06f, 0.86f, -0.56f, hw, hh);
+                addLine(p, 0.46f, 0.56f, 0.86f, 0.06f, hw, hh);
+                addLine(p, -0.86f, 0.56f, -0.46f, 0.06f, hw, hh);
+                break;
+
+            case "wire_hex_prism": {
+                // Tilted hexagonal prism / barrel
+                float[] f = {-0.62f, -0.38f, -0.26f, -0.70f, 0.14f, -0.62f, 0.24f, -0.20f, -0.12f, 0.12f, -0.52f, 0.04f};
+                float[] b = {-0.24f, 0.20f, 0.12f, -0.12f, 0.52f, -0.04f, 0.62f, 0.38f, 0.26f, 0.70f, -0.14f, 0.62f};
+                addPoly(p, f, hw, hh);
+                addPoly(p, b, hw, hh);
+                for (int i = 0; i < 6; i++) {
+                    addLine(p, f[i * 2], f[i * 2 + 1], b[i * 2], b[i * 2 + 1], hw, hh);
+                }
+                break;
+            }
+
+            case "wire_hex_pyramid": {
+                // Tall hexagonal crown pyramid
+                float[] base = {-0.72f, 0.46f, -0.38f, 0.06f, 0.38f, 0.06f, 0.72f, 0.46f, 0.38f, 0.86f, -0.38f, 0.86f};
+                addPoly(p, base, hw, hh);
+                for (int i = 0; i < 6; i++) {
+                    addLine(p, 0f, -0.86f, base[i * 2], base[i * 2 + 1], hw, hh);
+                }
+                break;
+            }
+
             case "rect":
             default:
                 p.addRoundRect(new RectF(-hw, -hh, hw, hh), r, r, Path.Direction.CW);
@@ -279,5 +499,32 @@ public final class ShapePathBuilder {
             else p.lineTo(x, y);
         }
         p.close();
+    }
+
+    private static void addRegularPoly(Path p, float rx, float ry, int sides, float startAngleDeg) {
+        Path sub = new Path();
+        for (int i = 0; i < sides; i++) {
+            double rad = Math.toRadians(startAngleDeg + (360.0 / sides) * i);
+            float x = (float) Math.cos(rad) * rx;
+            float y = (float) Math.sin(rad) * ry;
+            if (i == 0) sub.moveTo(x, y);
+            else sub.lineTo(x, y);
+        }
+        sub.close();
+        p.addPath(sub);
+    }
+
+    private static void addPoly(Path p, float[] normCoords, float hw, float hh) {
+        if (normCoords.length < 4) return;
+        p.moveTo(normCoords[0] * hw, normCoords[1] * hh);
+        for (int i = 2; i < normCoords.length; i += 2) {
+            p.lineTo(normCoords[i] * hw, normCoords[i + 1] * hh);
+        }
+        p.close();
+    }
+
+    private static void addLine(Path p, float x1, float y1, float x2, float y2, float hw, float hh) {
+        p.moveTo(x1 * hw, y1 * hh);
+        p.lineTo(x2 * hw, y2 * hh);
     }
 }

@@ -14,12 +14,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
+import android.widget.ScrollView;
 import android.widget.SeekBar;
-import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -64,7 +63,7 @@ public final class ExportDialog {
         };
         final float[] dimScales = {1.0f, -1f, 0.5f, 0.75f, 1.5f, 2.0f, 3.0f};
 
-        int pad = dp(ctx, 18);
+        int pad = dp(ctx, 16);
         LinearLayout root = new LinearLayout(ctx);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundResource(R.drawable.bg_card_rounded);
@@ -72,7 +71,7 @@ public final class ExportDialog {
 
         TextView title = new TextView(ctx);
         title.setText(defaultShare ? "Share Design" : "Export Image");
-        title.setTextSize(17.5f);
+        title.setTextSize(17f);
         title.setTypeface(null, Typeface.BOLD);
         title.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
         root.addView(title);
@@ -84,11 +83,11 @@ public final class ExportDialog {
         TextView btnPng = tab(ctx, "PNG");
         TextView btnJpg = tab(ctx, "JPG");
         TextView btnPdf = tab(ctx, "PDF");
-        LinearLayout.LayoutParams fLp = new LinearLayout.LayoutParams(0, dp(ctx, 38), 1f);
+        LinearLayout.LayoutParams fLp = new LinearLayout.LayoutParams(0, dp(ctx, 36), 1f);
         fLp.rightMargin = dp(ctx, 6);
         fmtRow.addView(btnPng, new LinearLayout.LayoutParams(fLp));
         fmtRow.addView(btnJpg, new LinearLayout.LayoutParams(fLp));
-        fmtRow.addView(btnPdf, new LinearLayout.LayoutParams(0, dp(ctx, 38), 1f));
+        fmtRow.addView(btnPdf, new LinearLayout.LayoutParams(0, dp(ctx, 36), 1f));
         root.addView(fmtRow);
 
         // Background mode selector (PNG only)
@@ -98,8 +97,8 @@ public final class ExportDialog {
         bgRow.setOrientation(LinearLayout.HORIZONTAL);
         TextView btnBgTrans = tab(ctx, "Transparent");
         TextView btnBgWhite = tab(ctx, "White Fill");
-        bgRow.addView(btnBgTrans, new LinearLayout.LayoutParams(0, dp(ctx, 36), 1f));
-        LinearLayout.LayoutParams bwLp = new LinearLayout.LayoutParams(0, dp(ctx, 36), 1f);
+        bgRow.addView(btnBgTrans, new LinearLayout.LayoutParams(0, dp(ctx, 34), 1f));
+        LinearLayout.LayoutParams bwLp = new LinearLayout.LayoutParams(0, dp(ctx, 34), 1f);
         bwLp.leftMargin = dp(ctx, 8);
         bgRow.addView(btnBgWhite, bwLp);
         root.addView(bgRow);
@@ -114,18 +113,33 @@ public final class ExportDialog {
         root.addView(lblQual);
         root.addView(seekQual);
 
-        // Dimensions / Quality Tier Dropdown
+        // Slim Compact Dimensions / Quality Dropdown Trigger Pill
+        final int[] selectedDimIdx = {0};
         TextView lblDimHeader = label(ctx, "Dimensions / Quality");
         root.addView(lblDimHeader);
-        Spinner dimSpinner = new Spinner(ctx);
-        dimSpinner.setMinimumHeight(dp(ctx, 44));
-        dimSpinner.setBackground(AppThemeManager.createRoundedPill(
-                theme.surfaceWorkspace, theme.divider, dp(ctx, 12), dp(ctx, 1)));
-        dimSpinner.setPadding(dp(ctx, 12), 0, dp(ctx, 12), 0);
-        ArrayAdapter<String> dimAdapter = new ArrayAdapter<>(
-                ctx, android.R.layout.simple_spinner_dropdown_item, dimLabels);
-        dimSpinner.setAdapter(dimAdapter);
-        root.addView(dimSpinner);
+        LinearLayout dimSelector = new LinearLayout(ctx);
+        dimSelector.setOrientation(LinearLayout.HORIZONTAL);
+        dimSelector.setGravity(Gravity.CENTER_VERTICAL);
+        dimSelector.setBackground(AppThemeManager.createRoundedPill(
+                theme.surfaceWorkspace, theme.divider, dp(ctx, 10), dp(ctx, 1)));
+        dimSelector.setPadding(dp(ctx, 12), 0, dp(ctx, 12), 0);
+        LinearLayout.LayoutParams dsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 38));
+        dimSelector.setLayoutParams(dsLp);
+
+        TextView tvDimSelected = new TextView(ctx);
+        tvDimSelected.setText(dimLabels[0]);
+        tvDimSelected.setTextSize(12.5f);
+        tvDimSelected.setTypeface(null, Typeface.BOLD);
+        tvDimSelected.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
+        dimSelector.addView(tvDimSelected, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView tvDimChevron = new TextView(ctx);
+        tvDimChevron.setText("▾");
+        tvDimChevron.setTextSize(13f);
+        tvDimChevron.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary));
+        dimSelector.addView(tvDimChevron);
+        root.addView(dimSelector);
 
         // Custom Width / Height inputs (shown only when Custom selected)
         LinearLayout customRow = new LinearLayout(ctx);
@@ -138,20 +152,20 @@ public final class ExportDialog {
 
         EditText etW = numInput(ctx, String.valueOf(docW), "Width", theme);
         EditText etH = numInput(ctx, String.valueOf(docH), "Height", theme);
-        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(0, dp(ctx, 42), 1f);
+        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(0, dp(ctx, 40), 1f);
         wLp.rightMargin = dp(ctx, 8);
         customRow.addView(etW, wLp);
-        customRow.addView(etH, new LinearLayout.LayoutParams(0, dp(ctx, 42), 1f));
+        customRow.addView(etH, new LinearLayout.LayoutParams(0, dp(ctx, 40), 1f));
         root.addView(customRow);
 
         // Output size readout badge
         TextView txtOutSize = new TextView(ctx);
-        txtOutSize.setTextSize(12);
+        txtOutSize.setTextSize(11.5f);
         txtOutSize.setTypeface(null, Typeface.BOLD);
         txtOutSize.setTextColor(theme.accent);
         txtOutSize.setGravity(Gravity.CENTER);
         txtOutSize.setBackground(AppThemeManager.createRoundedPill(theme.accentSoft, theme.accent, dp(ctx, 10), 0));
-        txtOutSize.setPadding(dp(ctx, 12), dp(ctx, 7), dp(ctx, 12), dp(ctx, 7));
+        txtOutSize.setPadding(dp(ctx, 12), dp(ctx, 6), dp(ctx, 12), dp(ctx, 6));
         LinearLayout.LayoutParams osLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         osLp.topMargin = dp(ctx, 10);
@@ -162,7 +176,7 @@ public final class ExportDialog {
         actions.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams actLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        actLp.topMargin = dp(ctx, 16);
+        actLp.topMargin = dp(ctx, 14);
         actions.setLayoutParams(actLp);
 
         TextView btnShare = new TextView(ctx);
@@ -185,8 +199,8 @@ public final class ExportDialog {
                 theme.accent, dp(ctx, 12), 0));
         btnSave.setTextColor(!defaultShare ? Color.WHITE : theme.accent);
 
-        actions.addView(btnShare, new LinearLayout.LayoutParams(0, dp(ctx, 44), 1f));
-        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(0, dp(ctx, 44), 1.45f);
+        actions.addView(btnShare, new LinearLayout.LayoutParams(0, dp(ctx, 42), 1f));
+        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(0, dp(ctx, 42), 1.45f);
         saveLp.leftMargin = dp(ctx, 8);
         actions.addView(btnSave, saveLp);
         root.addView(actions);
@@ -208,7 +222,8 @@ public final class ExportDialog {
             seekQual.setVisibility(isJpg ? View.VISIBLE : View.GONE);
             lblQual.setText("JPEG Quality: " + quality[0] + "%");
 
-            int selIdx = dimSpinner.getSelectedItemPosition();
+            int selIdx = selectedDimIdx[0];
+            tvDimSelected.setText(dimLabels[selIdx]);
             float s = (selIdx >= 0 && selIdx < dimScales.length) ? dimScales[selIdx] : 1.0f;
             boolean isCustom = s < 0f;
             customRow.setVisibility(isCustom ? View.VISIBLE : View.GONE);
@@ -218,7 +233,6 @@ public final class ExportDialog {
             } else {
                 outDims[0] = clampDim(Math.round(docW * s));
                 outDims[1] = clampDim(Math.round(docH * s));
-                // Keep exact aspect ratio when clamping ultra-large outputs
                 float maxSide = Math.max(docW * s, docH * s);
                 if (maxSide > 4096f) {
                     float fit = 4096f / maxSide;
@@ -238,15 +252,11 @@ public final class ExportDialog {
         btnBgTrans.setOnClickListener(v -> { transparentBg[0] = true; refresh.run(); });
         btnBgWhite.setOnClickListener(v -> { transparentBg[0] = false; refresh.run(); });
 
-        dimSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
-                refresh.run();
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
-        });
+        dimSelector.setOnClickListener(v -> showSlimDropdown(ctx, dimSelector, dimLabels, null,
+                selectedDimIdx[0], 172, theme, pos -> {
+                    selectedDimIdx[0] = pos;
+                    refresh.run();
+                }));
 
         TextWatcher watcher = new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -338,6 +348,106 @@ public final class ExportDialog {
                 active ? theme.accentSoft : theme.surfaceWorkspace,
                 active ? theme.accent : theme.divider, dp(ctx, 10), active ? dp(ctx, 1) : dp(ctx, 1)));
         tv.setTextColor(active ? theme.accent : ContextCompat.getColor(ctx, R.color.text_secondary));
+    }
+
+    public interface DropdownCallback {
+        void onSelected(int index);
+    }
+
+    /**
+     * Reusable sleek, slim floating PopupWindow dropdown matching Designova's compact +, Save, and More menus.
+     * Supports optional right-aligned muted subtitles (e.g. "1080×1080") for crisp scanability.
+     */
+    public static void showSlimDropdown(@NonNull Context ctx, @NonNull View anchor,
+                                        @NonNull String[] labels, String[] subtitles,
+                                        int selectedIndex, int widthDp,
+                                        @NonNull AppThemeManager.StudioTheme theme,
+                                        @NonNull DropdownCallback cb) {
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(AppThemeManager.createRoundedPill(
+                theme.surfacePrimary, theme.divider, dp(ctx, 12), dp(ctx, 1)));
+        card.setElevation(dp(ctx, 10));
+        int vPad = dp(ctx, 4);
+        card.setPadding(0, vPad, 0, vPad);
+
+        LinearLayout list = new LinearLayout(ctx);
+        list.setOrientation(LinearLayout.VERTICAL);
+
+        final PopupWindow popup = new PopupWindow(
+                card, dp(ctx, widthDp), ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        popup.setOutsideTouchable(true);
+        popup.setElevation(dp(ctx, 10));
+
+        int primaryText = ContextCompat.getColor(ctx, R.color.text_primary);
+        int mutedText = ContextCompat.getColor(ctx, R.color.text_tertiary);
+
+        for (int i = 0; i < labels.length; i++) {
+            final int idx = i;
+            boolean active = (i == selectedIndex);
+
+            LinearLayout row = new LinearLayout(ctx);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(ctx, 12), 0, dp(ctx, 12), 0);
+            if (active) {
+                row.setBackgroundColor(theme.accentSoft);
+            }
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 34));
+            row.setLayoutParams(rlp);
+
+            TextView tvLabel = new TextView(ctx);
+            tvLabel.setText(labels[i]);
+            tvLabel.setTextSize(12f);
+            tvLabel.setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
+            tvLabel.setTextColor(active ? theme.accent : primaryText);
+            tvLabel.setSingleLine(true);
+            row.addView(tvLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            if (subtitles != null && i < subtitles.length && subtitles[i] != null && !subtitles[i].isEmpty()) {
+                TextView tvSub = new TextView(ctx);
+                tvSub.setText(subtitles[i]);
+                tvSub.setTextSize(10.5f);
+                tvSub.setTextColor(active ? theme.accent : mutedText);
+                row.addView(tvSub);
+            } else if (active) {
+                TextView tvDot = new TextView(ctx);
+                tvDot.setText("●");
+                tvDot.setTextSize(9f);
+                tvDot.setTextColor(theme.accent);
+                row.addView(tvDot);
+            }
+
+            row.setOnClickListener(v -> {
+                popup.dismiss();
+                cb.onSelected(idx);
+            });
+            list.addView(row);
+
+            if (i < labels.length - 1) {
+                View div = new View(ctx);
+                div.setBackgroundColor(theme.divider);
+                LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, 1);
+                dlp.leftMargin = dp(ctx, 10);
+                dlp.rightMargin = dp(ctx, 10);
+                list.addView(div, dlp);
+            }
+        }
+
+        // Keep long lists comfortably bounded on screen
+        if (labels.length > 8) {
+            ScrollView sv = new ScrollView(ctx);
+            sv.addView(list);
+            card.addView(sv, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 276)));
+        } else {
+            card.addView(list);
+        }
+
+        popup.showAsDropDown(anchor, 0, dp(ctx, 4));
     }
 
     private static int dp(Context ctx, int v) {

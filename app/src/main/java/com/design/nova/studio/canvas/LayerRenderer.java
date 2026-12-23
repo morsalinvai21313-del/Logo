@@ -10,7 +10,6 @@ import android.graphics.Color;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.DashPathEffect;
-import android.graphics.EmbossMaskFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
@@ -195,9 +194,9 @@ public final class LayerRenderer {
         }
 
         if (layer instanceof TextLayer) {
-            drawTextLayer(context, (TextLayer) layer, canvas);
+            drawTextLayer(context, (TextLayer) layer, canvas, exportMode);
         } else if (layer instanceof ShapeLayer) {
-            drawShapeLayer((ShapeLayer) layer, canvas);
+            drawShapeLayer((ShapeLayer) layer, canvas, exportMode);
         } else if (layer instanceof ImageLayer) {
             drawImageLayer((ImageLayer) layer, canvas, exportMode);
         } else if (layer instanceof DrawingLayer) {
@@ -218,8 +217,8 @@ public final class LayerRenderer {
             canvas.saveLayerAlpha(rBounds, 110);
             boolean prevRefl = layer.reflectionEnabled;
             layer.reflectionEnabled = false;
-            if (layer instanceof TextLayer) drawTextLayer(context, (TextLayer) layer, canvas);
-            else if (layer instanceof ShapeLayer) drawShapeLayer((ShapeLayer) layer, canvas);
+            if (layer instanceof TextLayer) drawTextLayer(context, (TextLayer) layer, canvas, exportMode);
+            else if (layer instanceof ShapeLayer) drawShapeLayer((ShapeLayer) layer, canvas, exportMode);
             else if (layer instanceof ImageLayer) drawImageLayer((ImageLayer) layer, canvas, exportMode);
             layer.reflectionEnabled = prevRefl;
             fade.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
@@ -309,7 +308,7 @@ public final class LayerRenderer {
                 .build();
     }
 
-    private static void drawTextLayer(Context context, TextLayer tl, Canvas canvas) {
+    private static void drawTextLayer(Context context, TextLayer tl, Canvas canvas, boolean exportMode) {
         String text = (tl.content == null || tl.content.isEmpty()) ? " " : tl.content;
         float hw = tl.width * 0.5f;
         float hh = tl.height * 0.5f;
@@ -342,7 +341,21 @@ public final class LayerRenderer {
                 tl.width, tl.height, -hw, -hh);
 
         if (Math.abs(tl.curveStrength) >= 1f) {
-            drawCurvedText(tl, text, tp, fillShader, canvas);
+            if (tl.emboss.enabled) {
+                float pad = Math.max(24f, tl.emboss.bevel * 2.5f + (tl.stroke.enabled ? tl.stroke.width * 2.5f : 0f));
+                RectF bounds = new RectF(-hw - pad, -hh - pad, hw + pad, hh + pad);
+                renderCanvasOpWith3dEmboss(canvas, bounds, tl.emboss, exportMode, off -> {
+                    boolean prevShadow = tl.shadow.enabled;
+                    float prevDepth = tl.depth3d;
+                    tl.shadow.enabled = false;
+                    tl.depth3d = 0f;
+                    drawCurvedText(tl, text, tp, fillShader, off);
+                    tl.shadow.enabled = prevShadow;
+                    tl.depth3d = prevDepth;
+                });
+            } else {
+                drawCurvedText(tl, text, tp, fillShader, canvas);
+            }
         } else {
             int layoutW = Math.max(40, Math.round(tl.width - (tl.bgEnabled ? tl.bgPadLeft + tl.bgPadRight : 0f)));
             StaticLayout layout = buildStaticLayout(text, tp, layoutW, tl);
@@ -393,7 +406,7 @@ public final class LayerRenderer {
                 buildStaticLayout(text, stp, layoutW, tl).draw(canvas);
             }
 
-            // 4. Main fill (solid / gradient / texture + optional emboss)
+            // 4. Main fill (solid / gradient / texture + hardware-safe 3D Emboss & Bevel)
             TextPaint fp = new TextPaint(tp);
             if (fillShader != null) {
                 fp.setShader(fillShader);
@@ -401,10 +414,13 @@ public final class LayerRenderer {
                 fp.setColor(tl.color.primaryColor());
             }
             if (tl.emboss.enabled) {
-                applyEmboss(fp, tl.emboss.lightAngleDeg, tl.emboss.ambient,
-                        tl.emboss.specular, tl.emboss.bevel);
+                float pad = Math.max(16f, tl.emboss.bevel * 2.2f);
+                RectF tBounds = new RectF(-pad, -pad, layoutW + pad, layout.getHeight() + pad);
+                renderCanvasOpWith3dEmboss(canvas, tBounds, tl.emboss, exportMode, off ->
+                        buildStaticLayout(text, fp, layoutW, tl).draw(off));
+            } else {
+                buildStaticLayout(text, fp, layoutW, tl).draw(canvas);
             }
-            buildStaticLayout(text, fp, layoutW, tl).draw(canvas);
 
             // 5. Inner shadow highlight simulation
             if (tl.innerShadow.enabled) {
@@ -492,13 +508,76 @@ public final class LayerRenderer {
         return Math.max(10f, tp.measureText(s));
     }
 
-    private static void drawShapeLayer(ShapeLayer sl, Canvas canvas) {
+    private static void drawShapeLayer(ShapeLayer sl, Canvas canvas, boolean exportMode) {
         float w = sl.width;
         float h = sl.height;
         float hw = w * 0.5f;
         float hh = h * 0.5f;
         Path path = ShapePathBuilder.build(sl.shapeKey, w, h, sl.cornerRadiusPct,
                 sl.polygonSides, sl.starPoints, sl.innerRadiusPct);
+        boolean isWire = ShapePathBuilder.isWireframe(sl.shapeKey);
+
+        if (isWire) {
+            float wireWidth = Math.max(3f, Math.min(w, h) * 0.026f)
+                    + (sl.stroke.enabled ? Math.max(0f, sl.stroke.width * 0.65f) : 0f);
+            Paint wp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            wp.setStyle(Paint.Style.STROKE);
+            wp.setStrokeJoin(Paint.Join.ROUND);
+            wp.setStrokeCap(Paint.Cap.ROUND);
+            wp.setStrokeWidth(wireWidth);
+
+            // 1. 3D Extrusion for wireframe
+            if (sl.depth3d >= 1f) {
+                Paint dp = new Paint(wp);
+                dp.setColor(sl.color3d);
+                int steps = Math.min(20, Math.round(sl.depth3d));
+                for (int i = steps; i >= 1; i--) {
+                    canvas.save();
+                    canvas.translate(i * 0.9f, i * 1.1f);
+                    canvas.drawPath(path, dp);
+                    canvas.restore();
+                }
+            }
+
+            // 2. Outer Shadow for wireframe
+            if (sl.shadow.enabled) {
+                Paint sp = new Paint(wp);
+                sp.setColor(sl.shadow.color);
+                if (sl.shadow.blur > 0.5f) {
+                    sp.setMaskFilter(new BlurMaskFilter(sl.shadow.blur, BlurMaskFilter.Blur.NORMAL));
+                }
+                canvas.save();
+                canvas.translate(sl.shadow.offsetX, sl.shadow.offsetY);
+                canvas.drawPath(path, sp);
+                canvas.restore();
+            }
+
+            // 3. Optional crisp stroke backdrop if stroke color differs
+            if (sl.stroke.enabled && sl.stroke.width > 0.3f) {
+                Paint bp = new Paint(wp);
+                bp.setStrokeWidth(wireWidth + sl.stroke.width);
+                bp.setColor(sl.stroke.color);
+                applyDashEffect(bp, sl.stroke);
+                canvas.drawPath(path, bp);
+            }
+
+            // 4. Primary Wireframe edges (uses fillColor / gradient / texture!)
+            Shader shader = resolveFillShader(sl.fillColor, sl.textureId, sl.texturePath, w, h, -hw, -hh);
+            if (shader != null) wp.setShader(shader);
+            else wp.setColor(sl.fillColor.primaryColor());
+            int baseAlpha = (shader != null) ? 255 : Color.alpha(sl.fillColor.primaryColor());
+            float fillAlpha = Math.max(0.15f, Math.min(1f, sl.fillOpacity));
+            wp.setAlpha(Math.round(baseAlpha * fillAlpha));
+            if (sl.emboss.enabled) {
+                float pad = wireWidth * 1.6f + Math.max(14f, sl.emboss.bevel * 2.2f);
+                RectF sBounds = new RectF(-hw - pad, -hh - pad, hw + pad, hh + pad);
+                renderCanvasOpWith3dEmboss(canvas, sBounds, sl.emboss, exportMode, off ->
+                        off.drawPath(path, wp));
+            } else {
+                canvas.drawPath(path, wp);
+            }
+            return;
+        }
 
         // 1. 3D Extrusion
         if (sl.depth3d >= 1f) {
@@ -539,10 +618,13 @@ public final class LayerRenderer {
             int baseAlpha = (shader != null) ? 255 : Color.alpha(sl.fillColor.primaryColor());
             fp.setAlpha(Math.round(baseAlpha * fillAlpha));
             if (sl.emboss.enabled) {
-                applyEmboss(fp, sl.emboss.lightAngleDeg, sl.emboss.ambient,
-                        sl.emboss.specular, sl.emboss.bevel);
+                float pad = Math.max(16f, sl.emboss.bevel * 2.2f);
+                RectF sBounds = new RectF(-hw - pad, -hh - pad, hw + pad, hh + pad);
+                renderCanvasOpWith3dEmboss(canvas, sBounds, sl.emboss, exportMode, off ->
+                        off.drawPath(path, fp));
+            } else {
+                canvas.drawPath(path, fp);
             }
-            canvas.drawPath(path, fp);
         }
 
         // 4. Inner Shadow
@@ -655,7 +737,13 @@ public final class LayerRenderer {
         if (adj.hasColorAdjustments()) {
             ip.setColorFilter(buildColorMatrixFilter(adj));
         }
-        canvas.drawBitmap(renderBmp, srcRect, dst, ip);
+        if (img.emboss.enabled) {
+            final Bitmap bmpToDraw = renderBmp;
+            renderCanvasOpWith3dEmboss(canvas, dst, img.emboss, exportMode, off ->
+                    off.drawBitmap(bmpToDraw, srcRect, dst, ip));
+        } else {
+            canvas.drawBitmap(renderBmp, srcRect, dst, ip);
+        }
         canvas.restore();
 
         // Manual eraser / restore strokes
@@ -869,11 +957,173 @@ public final class LayerRenderer {
         }
     }
 
-    private static void applyEmboss(Paint p, float angleDeg, float ambient, float specular, float blurRadius) {
-        double rad = Math.toRadians(angleDeg);
-        float[] dir = new float[]{(float) Math.cos(rad), (float) Math.sin(rad), 0.7f};
-        p.setMaskFilter(new EmbossMaskFilter(dir, Math.max(0.1f, ambient),
-                Math.max(1f, specular), Math.max(1f, blurRadius)));
+    private interface DrawOp {
+        void draw(Canvas offCanvas);
+    }
+
+    /**
+     * Hardware-safe 3D Bevel & Emboss renderer.
+     * Builds a smooth height map from the rendered alpha silhouette (via 2-pass separable box blur),
+     * computes surface normal gradients against the directional light vector, and shades crisp
+     * glossy specular highlights + deep chiseled shadows right onto the original RGB artwork.
+     * Renders identically on hardware canvases, software canvases, thumbnails, PNG, JPG, and PDF exports.
+     */
+    private static void renderCanvasOpWith3dEmboss(Canvas target, RectF bounds,
+                                                   com.design.nova.studio.models.EmbossConfig cfg,
+                                                   boolean exportMode, DrawOp op) {
+        float bwF = Math.max(1f, bounds.width());
+        float bhF = Math.max(1f, bounds.height());
+        float maxTex = exportMode ? 1400f : 720f;
+        float scale = Math.min(1f, maxTex / Math.max(bwF, bhF));
+        int bw = Math.max(4, Math.round(bwF * scale));
+        int bh = Math.max(4, Math.round(bhF * scale));
+
+        Bitmap work;
+        try {
+            work = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
+        } catch (OutOfMemoryError oom) {
+            op.draw(target);
+            return;
+        }
+        Canvas off = new Canvas(work);
+        off.scale(scale, scale);
+        off.translate(-bounds.left, -bounds.top);
+        op.draw(off);
+
+        int[] pixels = new int[bw * bh];
+        work.getPixels(pixels, 0, bw, 0, 0, bw, bh);
+
+        // Extract alpha height map (0..255)
+        float[] hMap = new float[bw * bh];
+        boolean hasAnyOpaque = false;
+        for (int i = 0; i < pixels.length; i++) {
+            int a = (pixels[i] >>> 24) & 0xFF;
+            hMap[i] = a;
+            if (a > 8) hasAnyOpaque = true;
+        }
+        if (!hasAnyOpaque) {
+            work.recycle();
+            return;
+        }
+
+        // Smooth bevel depth radius scaled relative to bitmap size so 3D relief looks bold at every zoom
+        int radius = Math.max(2, Math.min(16, Math.round(cfg.bevel * 0.95f * scale + 1f)));
+        float[] tmp = new float[bw * bh];
+        boxBlurH(hMap, tmp, bw, bh, radius);
+        boxBlurV(tmp, hMap, bw, bh, radius);
+        // Second smoothing pass yields silky curved pillow bevels (instead of flat linear ramps)
+        int r2 = Math.max(1, radius / 2);
+        boxBlurH(hMap, tmp, bw, bh, r2);
+        boxBlurV(tmp, hMap, bw, bh, r2);
+
+        double rad = Math.toRadians(cfg.lightAngleDeg);
+        float lx = (float) Math.cos(rad);
+        float ly = (float) Math.sin(rad);
+
+        float strength = Math.max(0.35f, Math.min(1.6f, cfg.intensity * 1.45f));
+        float shadowPower = Math.max(0.40f, Math.min(1.0f, (1.15f - cfg.ambient) * 0.95f + 0.25f));
+        float specGain = Math.max(0.55f, Math.min(1.65f, cfg.specular * 0.22f + 0.45f));
+        // Slope boost proportional to bevel width so strong 3D ridges pop unmistakably
+        float slopeScale = (0.042f + radius * 0.0055f) * strength;
+
+        for (int y = 1; y < bh - 1; y++) {
+            int row = y * bw;
+            for (int x = 1; x < bw - 1; x++) {
+                int idx = row + x;
+                int c = pixels[idx];
+                int a = (c >>> 24) & 0xFF;
+                if (a < 6) continue;
+
+                // Surface gradient (pointing uphill toward interior of letter/shape)
+                float gx = (hMap[idx + 1] - hMap[idx - 1]);
+                float gy = (hMap[idx + bw] - hMap[idx - bw]);
+                float dot = (gx * lx + gy * ly) * slopeScale;
+
+                if (Math.abs(dot) < 0.02f) continue;
+
+                int r = (c >>> 16) & 0xFF;
+                int g = (c >>> 8) & 0xFF;
+                int b = c & 0xFF;
+
+                if (dot > 0f) {
+                    // Light-facing slope -> crisp bright highlight + glossy specular sheen
+                    float hl = Math.min(1f, dot * 0.85f);
+                    float gloss = (float) Math.pow(hl, 2.2) * 0.65f * specGain;
+                    float mix = Math.min(0.92f, hl * 0.62f * specGain + gloss);
+                    r = Math.min(255, Math.round(r + (255 - r) * mix));
+                    g = Math.min(255, Math.round(g + (255 - g) * mix));
+                    b = Math.min(255, Math.round(b + (255 - b) * mix));
+                } else {
+                    // Shadow-facing slope -> deep sculpted 3D shading
+                    float sh = Math.min(0.88f, (-dot) * 0.78f * shadowPower);
+                    float keep = 1f - sh;
+                    r = Math.max(0, Math.round(r * keep));
+                    g = Math.max(0, Math.round(g * keep));
+                    b = Math.max(0, Math.round(b * keep));
+                }
+                pixels[idx] = (a << 24) | (r << 16) | (g << 8) | b;
+            }
+        }
+
+        work.setPixels(pixels, 0, bw, 0, 0, bw, bh);
+
+        // Subtle crisp raised 3D shadow rim opposite light direction so embossed object lifts off canvas
+        float rimDist = Math.max(1.5f, Math.min(9f, cfg.bevel * 0.42f));
+        Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        rimPaint.setColorFilter(new android.graphics.PorterDuffColorFilter(
+                Color.argb(Math.round(135f * shadowPower), 0, 0, 0), PorterDuff.Mode.SRC_IN));
+        target.save();
+        target.translate(-lx * rimDist, -ly * rimDist);
+        target.drawBitmap(work, new Rect(0, 0, bw, bh), bounds, rimPaint);
+        target.restore();
+
+        // Crisp subtle top light lip so edge catches light sharply
+        Paint hiPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        hiPaint.setColorFilter(new android.graphics.PorterDuffColorFilter(
+                Color.argb(Math.round(115f * Math.min(1f, specGain)), 255, 255, 255), PorterDuff.Mode.SRC_IN));
+        target.save();
+        target.translate(lx * Math.max(1f, rimDist * 0.48f), ly * Math.max(1f, rimDist * 0.48f));
+        target.drawBitmap(work, new Rect(0, 0, bw, bh), bounds, hiPaint);
+        target.restore();
+
+        Paint outPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        target.drawBitmap(work, new Rect(0, 0, bw, bh), bounds, outPaint);
+        work.recycle();
+    }
+
+    private static void boxBlurH(float[] src, float[] dst, int w, int h, int radius) {
+        int win = radius * 2 + 1;
+        float inv = 1f / win;
+        for (int y = 0; y < h; y++) {
+            int row = y * w;
+            float sum = src[row] * (radius + 1);
+            for (int x = 1; x <= radius; x++) {
+                sum += src[row + Math.min(w - 1, x)];
+            }
+            for (int x = 0; x < w; x++) {
+                dst[row + x] = sum * inv;
+                int addIdx = Math.min(w - 1, x + radius + 1);
+                int subIdx = Math.max(0, x - radius);
+                sum += src[row + addIdx] - src[row + subIdx];
+            }
+        }
+    }
+
+    private static void boxBlurV(float[] src, float[] dst, int w, int h, int radius) {
+        int win = radius * 2 + 1;
+        float inv = 1f / win;
+        for (int x = 0; x < w; x++) {
+            float sum = src[x] * (radius + 1);
+            for (int y = 1; y <= radius; y++) {
+                sum += src[Math.min(h - 1, y) * w + x];
+            }
+            for (int y = 0; y < h; y++) {
+                dst[y * w + x] = sum * inv;
+                int addIdx = Math.min(h - 1, y + radius + 1) * w + x;
+                int subIdx = Math.max(0, y - radius) * w + x;
+                sum += src[addIdx] - src[subIdx];
+            }
+        }
     }
 
     public static ColorMatrixColorFilter buildColorMatrixFilter(ImageAdjustments adj) {

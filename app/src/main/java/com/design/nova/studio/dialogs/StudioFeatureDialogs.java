@@ -867,26 +867,38 @@ public final class StudioFeatureDialogs {
         tvTitle.setTextSize(15);
         header.addView(tvTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        final boolean[] isEnabled = {!showToggle || initialEnabled};
+        final java.util.List<View> gatedViews = new java.util.ArrayList<>();
+        final java.util.List<View> gatedRows = new java.util.ArrayList<>();
+        final java.util.List<TextView> gatedLabels = new java.util.ArrayList<>();
+
+        Switch toggleSwitch = null;
         if (showToggle) {
-            Switch sw = new Switch(ctx);
-            sw.setChecked(initialEnabled);
-            sw.setOnCheckedChangeListener((b, isChecked) -> {
-                if (onToggle != null) onToggle.accept(isChecked);
-            });
-            header.addView(sw);
+            toggleSwitch = new Switch(ctx);
+            toggleSwitch.setChecked(initialEnabled);
+            toggleSwitch.setText(initialEnabled ? "On" : "Off");
+            toggleSwitch.setSwitchPadding(dp(ctx, 6));
+            toggleSwitch.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary));
+            header.addView(toggleSwitch);
         }
         root.addView(header);
 
+        TextView cbBtn = null;
         if (colorBtnLabel != null && onColorClick != null) {
-            TextView cbBtn = pillBtn(ctx, colorBtnLabel, false);
+            cbBtn = pillBtn(ctx, colorBtnLabel, false);
             cbBtn.setBackground(AppThemeManager.createRoundedPill(theme.accentSoft, theme.accent, dp(ctx, 10), 0));
             cbBtn.setTextColor(theme.accent);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 34));
             lp.topMargin = dp(ctx, 6);
             lp.bottomMargin = dp(ctx, 2);
-            cbBtn.setOnClickListener(v -> onColorClick.run());
+            cbBtn.setOnClickListener(v -> {
+                if (!isEnabled[0]) return;
+                onColorClick.run();
+            });
             root.addView(cbBtn, lp);
+            gatedViews.add(cbBtn);
+            gatedRows.add(cbBtn);
         }
 
         for (SliderSpec spec : sliders) {
@@ -897,6 +909,7 @@ public final class StudioFeatureDialogs {
             tv.setTextSize(11.5f);
             tv.setTypeface(null, Typeface.BOLD);
             root.addView(tv, tvLp);
+            gatedLabels.add(tv);
 
             LinearLayout sliderRow = new LinearLayout(ctx);
             sliderRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -911,18 +924,29 @@ public final class StudioFeatureDialogs {
             TextView btnPlus = stepBtn(ctx, "+");
 
             Runnable applyStep = () -> {
+                if (!isEnabled[0]) return;
                 int val = spec.min + seek.getProgress();
                 spec.value = val;
                 tv.setText(spec.label + ": " + val + spec.suffix);
                 spec.onSlide.onChanged(val);
             };
-            seek.setOnSeekBarChangeListener(new ColorPickerDialog.SimpleSeek(p -> applyStep.run()));
+            seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
+                    if (!fromUser || !isEnabled[0]) return;
+                    applyStep.run();
+                }
+                @Override public void onStartTrackingTouch(SeekBar sb) {}
+                @Override public void onStopTrackingTouch(SeekBar sb) {}
+            });
             btnMinus.setOnClickListener(v -> {
+                if (!isEnabled[0]) return;
                 int next = Math.max(0, seek.getProgress() - 1);
                 seek.setProgress(next);
                 applyStep.run();
             });
             btnPlus.setOnClickListener(v -> {
+                if (!isEnabled[0]) return;
                 int next = Math.min(seek.getMax(), seek.getProgress() + 1);
                 seek.setProgress(next);
                 applyStep.run();
@@ -935,6 +959,43 @@ public final class StudioFeatureDialogs {
             sliderRow.addView(seek, skLp);
             sliderRow.addView(btnPlus, new LinearLayout.LayoutParams(dp(ctx, 34), dp(ctx, 32)));
             root.addView(sliderRow);
+
+            gatedViews.add(btnMinus);
+            gatedViews.add(seek);
+            gatedViews.add(btnPlus);
+            gatedRows.add(sliderRow);
+        }
+
+        TextView tvHintOff = null;
+        if (showToggle) {
+            tvHintOff = new TextView(ctx);
+            tvHintOff.setText("Turn switch ON above to adjust");
+            tvHintOff.setTextSize(11f);
+            tvHintOff.setTextColor(ContextCompat.getColor(ctx, R.color.text_tertiary));
+            LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            hLp.topMargin = dp(ctx, 6);
+            root.addView(tvHintOff, hLp);
+        }
+
+        final TextView hintRef = tvHintOff;
+        final Switch swRef = toggleSwitch;
+        Runnable syncGateState = () -> {
+            boolean en = isEnabled[0];
+            for (View v : gatedViews) v.setEnabled(en);
+            for (View r : gatedRows) r.setAlpha(en ? 1f : 0.40f);
+            for (TextView lbl : gatedLabels) lbl.setAlpha(en ? 1f : 0.50f);
+            if (swRef != null) swRef.setText(en ? "On" : "Off");
+            if (hintRef != null) hintRef.setVisibility(en ? View.GONE : View.VISIBLE);
+        };
+        syncGateState.run();
+
+        if (toggleSwitch != null) {
+            toggleSwitch.setOnCheckedChangeListener((b, isChecked) -> {
+                isEnabled[0] = isChecked;
+                syncGateState.run();
+                if (onToggle != null) onToggle.accept(isChecked);
+            });
         }
 
         final boolean[] handled = {false};
