@@ -140,6 +140,7 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
     private TextView btnStrokeDash;
     private TextView btnStrokeDot;
     private LinearLayout zoomBar;
+    private TextView btnZoomMinus;
     private TextView txtZoomBarPct;
     private TextView btnZoomDone;
     private TextView btnZoomFit;
@@ -636,8 +637,9 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
         zoomBar.setPadding(dp(12), dp(8), dp(12), dp(8));
         zoomBar.setVisibility(View.GONE);
 
-        TextView btnMinus = makeZoomChip("−", false);
-        btnMinus.setOnClickListener(v -> canvasView.setZoom(canvasView.getZoom() * 0.8f));
+        btnZoomMinus = makeZoomChip("−", false);
+        btnZoomMinus.setOnClickListener(v -> canvasView.setZoom(canvasView.getZoom() * 0.8f));
+        updateZoomMinusState(canvasView.getZoom());
 
         txtZoomBarPct = new TextView(this);
         txtZoomBarPct.setText("100%");
@@ -660,7 +662,7 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
 
         LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(dp(40), dp(36));
         btnLp.rightMargin = dp(6);
-        zoomBar.addView(btnMinus, btnLp);
+        zoomBar.addView(btnZoomMinus, btnLp);
         zoomBar.addView(txtZoomBarPct, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams plusLp = new LinearLayout.LayoutParams(dp(40), dp(36));
         plusLp.leftMargin = dp(6);
@@ -702,7 +704,7 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
             setShapePropertiesOpen(false);
             txtZoomBarPct.setText(Math.round(canvasView.getZoom() * 100f) + "%");
             zoomBar.setVisibility(View.VISIBLE);
-            toast("Pinch with 2 or 3 fingers to zoom freely");
+            toast("Zoom ON — pinch to zoom or drag to pan");
         } else {
             zoomBar.setVisibility(View.GONE);
         }
@@ -710,14 +712,23 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
         syncUiState();
     }
 
+    private void updateZoomMinusState(float zoomFactor) {
+        if (btnZoomMinus == null) return;
+        boolean canZoomOut = zoomFactor > 1.001f;
+        btnZoomMinus.setEnabled(canZoomOut);
+        btnZoomMinus.setAlpha(canZoomOut ? 1.0f : 0.4f);
+    }
+
     private void styleZoomButton(boolean active) {
+        int pillBg = currentTheme.id.equals("classic") ? 0xFFF3F5F8 : currentTheme.surfaceWorkspace;
         if (active) {
             btnTopZoom.setColorFilter(currentTheme.accent);
             btnTopZoom.setBackground(AppThemeManager.createRoundedPill(
                     currentTheme.accentSoft, currentTheme.accent, dp(10), 0));
         } else {
             btnTopZoom.setColorFilter(ContextCompat.getColor(this, R.color.text_primary));
-            btnTopZoom.setBackgroundResource(R.drawable.bg_toolbar_icon_ripple);
+            btnTopZoom.setBackground(AppThemeManager.createRoundedPill(
+                    pillBg, currentTheme.divider, dp(10), dp(1)));
         }
     }
 
@@ -757,13 +768,15 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
     }
 
     private void styleGridButton(boolean active) {
+        int pillBg = currentTheme.id.equals("classic") ? 0xFFF3F5F8 : currentTheme.surfaceWorkspace;
         if (active) {
             btnTopGrid.setColorFilter(currentTheme.accent);
             btnTopGrid.setBackground(AppThemeManager.createRoundedPill(
                     currentTheme.accentSoft, currentTheme.accent, dp(10), 0));
         } else {
             btnTopGrid.setColorFilter(ContextCompat.getColor(this, R.color.text_primary));
-            btnTopGrid.setBackgroundResource(R.drawable.bg_toolbar_icon_ripple);
+            btnTopGrid.setBackground(AppThemeManager.createRoundedPill(
+                    pillBg, currentTheme.divider, dp(10), dp(1)));
         }
     }
 
@@ -808,6 +821,7 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
                 String pct = Math.round(zoomFactor * 100f) + "%";
                 txtZoomBadge.setText(pct);
                 if (txtZoomBarPct != null) txtZoomBarPct.setText(pct);
+                updateZoomMinusState(zoomFactor);
             }
 
             @Override
@@ -2027,6 +2041,7 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
 
         String[] labels = {"Zoom In (+25%)", "Zoom Out (-25%)", "Fit (100%)", "150%", "200%"};
         float[] targets = {-1f, -2f, 1.0f, 1.5f, 2.0f};
+        boolean canZoomOut = canvasView.getZoom() > 1.001f;
         for (int i = 0; i < labels.length; i++) {
             float t = targets[i];
             TextView tv = new TextView(this);
@@ -2034,13 +2049,18 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
             tv.setPadding(dp(14), dp(10), dp(14), dp(10));
             tv.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
             tv.setBackgroundResource(R.drawable.bg_menu_row_ripple);
-            tv.setOnClickListener(v -> {
-                popup.dismiss();
-                if (t == -1f) canvasView.setZoom(canvasView.getZoom() + 0.25f);
-                else if (t == -2f) canvasView.setZoom(canvasView.getZoom() - 0.25f);
-                else if (t == 1.0f) canvasView.resetZoomAndPan();
-                else canvasView.setZoom(t);
-            });
+            if (t == -2f && !canZoomOut) {
+                tv.setEnabled(false);
+                tv.setAlpha(0.4f);
+            } else {
+                tv.setOnClickListener(v -> {
+                    popup.dismiss();
+                    if (t == -1f) canvasView.setZoom(canvasView.getZoom() + 0.25f);
+                    else if (t == -2f) canvasView.setZoom(canvasView.getZoom() - 0.25f);
+                    else if (t == 1.0f) canvasView.resetZoomAndPan();
+                    else canvasView.setZoom(t);
+                });
+            }
             box.addView(tv);
         }
         popup.setContentView(box);
@@ -2051,7 +2071,7 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
     }
 
     private void showAddMenu(View anchor) {
-        PopupWindow popup = createPopup(R.layout.popup_add_menu);
+        PopupWindow popup = createPopup(R.layout.popup_add_menu, 156);
         View c = popup.getContentView();
         c.findViewById(R.id.menuAddText).setOnClickListener(v -> {
             popup.dismiss();
@@ -2087,7 +2107,7 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
     }
 
     private void showSaveMenu(View anchor) {
-        PopupWindow popup = createPopup(R.layout.popup_save_menu);
+        PopupWindow popup = createPopup(R.layout.popup_save_menu, 158);
         View c = popup.getContentView();
         c.findViewById(R.id.menuSaveProject).setOnClickListener(v -> {
             popup.dismiss();
@@ -2097,11 +2117,11 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
             popup.dismiss();
             openExportDialog(false);
         });
-        popup.showAsDropDown(anchor, -dp(64), dp(4));
+        popup.showAsDropDown(anchor, 0, dp(4));
     }
 
     private void showMoreMenu(View anchor) {
-        PopupWindow popup = createPopup(R.layout.popup_more_menu);
+        PopupWindow popup = createPopup(R.layout.popup_more_menu, 168);
         View c = popup.getContentView();
         c.findViewById(R.id.menuMoreFullscreen).setOnClickListener(v -> {
             popup.dismiss();
@@ -2153,7 +2173,8 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
             popup.dismiss();
             StudioDialogs.showAboutDialog(this);
         });
-        popup.showAsDropDown(anchor, -dp(136), dp(4));
+        int xOff = anchor.getWidth() > 0 ? anchor.getWidth() - dp(168) : -dp(126);
+        popup.showAsDropDown(anchor, xOff, dp(4));
     }
 
     private void applyAppTheme(@NonNull AppThemeManager.StudioTheme t) {
@@ -2181,15 +2202,18 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
             brandDot.setBackground(AppThemeManager.createRoundedPill(t.accent, t.accent, dp(6), 0));
         }
         int pillBg = t.id.equals("classic") ? 0xFFF3F5F8 : t.surfaceWorkspace;
-        int[] topGroups = {
-                R.id.topPrimaryActionsGroup,
-                R.id.topHistoryGroup,
-                R.id.topViewToolsGroup
+        int[] topTileButtons = {
+                R.id.btnTopAdd,
+                R.id.btnTopSave,
+                R.id.btnTopUndo,
+                R.id.btnTopRedo,
+                R.id.btnTopShare,
+                R.id.btnTopMore
         };
-        for (int gid : topGroups) {
-            View grp = findViewById(gid);
-            if (grp != null) {
-                grp.setBackground(AppThemeManager.createRoundedPill(pillBg, t.divider, dp(12), dp(1)));
+        for (int bid : topTileButtons) {
+            View btn = findViewById(bid);
+            if (btn != null) {
+                btn.setBackground(AppThemeManager.createRoundedPill(pillBg, t.divider, dp(10), dp(1)));
             }
         }
         if (pillTopLayers != null && !isLayersOpen) {
@@ -2279,9 +2303,9 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
         syncUiState();
     }
 
-    private PopupWindow createPopup(int layoutRes) {
+    private PopupWindow createPopup(int layoutRes, int widthDp) {
         View view = LayoutInflater.from(this).inflate(layoutRes, null, false);
-        PopupWindow popup = new PopupWindow(view, ViewGroup.LayoutParams.WRAP_CONTENT,
+        PopupWindow popup = new PopupWindow(view, dp(widthDp),
                 ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popup.setElevation(dp(12));
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));

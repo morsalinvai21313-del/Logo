@@ -637,6 +637,40 @@ public final class EditorToolActions {
     public static void openImageCrop(Host host, ImageLayer il) {
         CropDialog.show(host.context(), il, (l, t, r, b, flipH, flipV, rotDelta) -> {
             host.beginHistory();
+            android.graphics.Bitmap bmp = com.example.utils.AssetUtils.loadBitmapCached(il.assetPath, 960);
+            if (bmp != null) {
+                float bmpW = Math.max(1f, bmp.getWidth());
+                float bmpH = Math.max(1f, bmp.getHeight());
+                float oldCropW = Math.max(1f, bmpW * Math.max(0.01f, il.adjustments.cropRight - il.adjustments.cropLeft));
+                float oldCropH = Math.max(1f, bmpH * Math.max(0.01f, il.adjustments.cropBottom - il.adjustments.cropTop));
+                float newCropW = Math.max(1f, bmpW * Math.max(0.01f, r - l));
+                float newCropH = Math.max(1f, bmpH * Math.max(0.01f, b - t));
+
+                // Preserve visual scale of the uncropped subject while strictly matching the new crop ratio
+                float pxScale = Math.min(
+                        (il.width * Math.abs(il.scaleX)) / oldCropW,
+                        (il.height * Math.abs(il.scaleY)) / oldCropH
+                );
+                float newW = newCropW * pxScale;
+                float newH = newCropH * pxScale;
+
+                float minSide = 80f;
+                float maxSide = Math.max(host.project().canvasWidth, host.project().canvasHeight) * 1.15f;
+                float maxDim = Math.max(newW, newH);
+                if (maxDim < minSide) {
+                    float up = minSide / Math.max(1f, maxDim);
+                    newW *= up;
+                    newH *= up;
+                } else if (maxDim > maxSide) {
+                    float down = maxSide / maxDim;
+                    newW *= down;
+                    newH *= down;
+                }
+                il.width = newW;
+                il.height = newH;
+                il.scaleX = 1f;
+                il.scaleY = 1f;
+            }
             il.adjustments.cropLeft = l;
             il.adjustments.cropTop = t;
             il.adjustments.cropRight = r;

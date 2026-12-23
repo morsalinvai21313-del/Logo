@@ -69,11 +69,17 @@ public class EditorCanvasView extends View {
     private ImageLayer activeEraserLayer = null;
 
     // Active drag state
-    private enum DragKind { NONE, MOVE, RESIZE_TL, RESIZE_TR, RESIZE_BL, RESIZE_BR, ROTATE, PAN }
+    private enum DragKind {
+        NONE, MOVE,
+        RESIZE_TL, RESIZE_TR, RESIZE_BL, RESIZE_BR,
+        RESIZE_T, RESIZE_B, RESIZE_L, RESIZE_R,
+        ROTATE, PAN
+    }
     private DragKind dragKind = DragKind.NONE;
     private float startDocX, startDocY;
     private float startScreenX, startScreenY;
     private float origLayerX, origLayerY, origLayerW, origLayerH, origRot, origFontSize;
+    private float origScaleX = 1f, origScaleY = 1f;
     private float origPanX, origPanY;
     private float startAngleDeg;
     private float startDistFromCenter;
@@ -281,10 +287,42 @@ public class EditorCanvasView extends View {
     }
 
     private void setZoomInternal(float z) {
-        // Practically limitless zoom (10% .. 10,000%) with zero clipping glitches
-        zoom = Math.max(0.10f, Math.min(100.0f, z));
+        // Lock minimum zoom-out to 100% (default full-fit canvas size); zoom in freely up to 10,000%
+        zoom = Math.max(1.0f, Math.min(100.0f, z));
+        if (zoom <= 1.001f) {
+            zoom = 1.0f;
+            panX = 0f;
+            panY = 0f;
+        } else {
+            clampPan();
+        }
         invalidate();
         if (listener != null) listener.onZoomChanged(zoom);
+    }
+
+    private void clampPan() {
+        if (zoom <= 1.001f) {
+            panX = 0f;
+            panY = 0f;
+            return;
+        }
+        int vw = getWidth();
+        int vh = getHeight();
+        if (vw <= 0 || vh <= 0 || project.canvasWidth <= 0 || project.canvasHeight <= 0) return;
+        float totalScale = baseFitScale * zoom;
+        float docW = project.canvasWidth * totalScale;
+        float docH = project.canvasHeight * totalScale;
+        float maxPanX = Math.max(0f, (docW - vw) * 0.5f);
+        float maxPanY = Math.max(0f, (docH - vh) * 0.5f);
+        panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
+        panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        updateMatrices();
+        clampPan();
     }
 
     public void resetZoomAndPan() {
@@ -450,16 +488,39 @@ public class EditorCanvasView extends View {
         canvas.drawLine(pts[4], pts[5], pts[6], pts[7], selectPaint);
         canvas.drawLine(pts[6], pts[7], pts[0], pts[1], selectPaint);
 
-        // Corner handles (skipped if locked)
+        // Corner & edge handles (skipped if locked)
         float hr = 6.5f * d;
         if (!layer.locked) {
+            // 4 sleek pill edge handles for stretching taller/shorter/wider/narrower
+            float pillLong = 18f * d;
+            float pillShort = 6f * d;
+            float pillR = pillShort * 0.5f;
+            float[][] edgeMidpoints = new float[][]{
+                    {0f, -hh}, {hw, 0f}, {0f, hh}, {-hw, 0f}
+            };
+            boolean[] edgeHorizontal = new boolean[]{true, false, true, false};
+            for (int i = 0; i < 4; i++) {
+                float[] ep = new float[]{edgeMidpoints[i][0], edgeMidpoints[i][1]};
+                m.mapPoints(ep);
+                canvas.save();
+                canvas.translate(ep[0], ep[1]);
+                canvas.rotate(layer.rotation);
+                float rw = edgeHorizontal[i] ? pillLong * 0.5f : pillShort * 0.5f;
+                float rh = edgeHorizontal[i] ? pillShort * 0.5f : pillLong * 0.5f;
+                RectF pill = new RectF(-rw, -rh, rw, rh);
+                canvas.drawRoundRect(pill, pillR, pillR, handleFillPaint);
+                canvas.drawRoundRect(pill, pillR, pillR, handleStrokePaint);
+                canvas.restore();
+            }
+
+            // 4 corner circle handles for proportional resize
             for (int i = 0; i < 4; i++) {
                 canvas.drawCircle(pts[i * 2], pts[i * 2 + 1], hr, handleFillPaint);
                 canvas.drawCircle(pts[i * 2], pts[i * 2 + 1], hr, handleStrokePaint);
             }
 
-            // Bottom-center rotation handle
-            float rotLocalY = hh + (28f * d) / Math.max(0.05f, baseFitScale * zoom);
+            // Bottom-center rotation handle (spaced cleanly past the bottom stretch pill)
+            float rotLocalY = hh + (40f * d) / Math.max(0.05f, baseFitScale * zoom);
             float[] rPts = new float[]{0f, hh, 0f, rotLocalY};
             m.mapPoints(rPts);
             canvas.drawLine(rPts[0], rPts[1], rPts[2], rPts[3], selectPaint);
@@ -486,31 +547,26 @@ public class EditorCanvasView extends View {
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         updateMatrices();
-        scaleDetector.onTouchEvent(event);
         gestureDetector.onTouchEvent(event);
 
-        if (event.getPointerCount() >= 2) {
-            // Smooth 2-finger AND 3-finger pinch zoom + pan
-            if (dragKind != DragKind.PAN) {
-                if (didModifyTransform && listener != null) {
-                    listener.onTransformFinished();
-                }
-                didModifyTransform = false;
-                dragKind = DragKind.PAN;
-                origPanX = panX;
-                origPanY = panY;
-                startScreenX = avgX(event);
-                startScreenY = avgY(event);
-            } else if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
-                panX = origPanX + (avgX(event) - startScreenX);
-                panY = origPanY + (avgY(event) - startScreenY);
-                invalidate();
-            }
-            return true;
-        }
-
-        // In dedicated Zoom Mode, even single-finger drags smoothly pan the zoomed canvas
+        // Zoom & pan are strictly active ONLY when the Zoom toggle button is enabled
         if (mode == InteractionMode.ZOOM) {
+            scaleDetector.onTouchEvent(event);
+            if (event.getPointerCount() >= 2) {
+                if (dragKind != DragKind.PAN) {
+                    dragKind = DragKind.PAN;
+                    origPanX = panX;
+                    origPanY = panY;
+                    startScreenX = avgX(event);
+                    startScreenY = avgY(event);
+                } else if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
+                    panX = origPanX + (avgX(event) - startScreenX);
+                    panY = origPanY + (avgY(event) - startScreenY);
+                    clampPan();
+                    invalidate();
+                }
+                return true;
+            }
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     dragKind = DragKind.PAN;
@@ -523,6 +579,7 @@ public class EditorCanvasView extends View {
                     if (dragKind == DragKind.PAN && !isScaling) {
                         panX = origPanX + (event.getX() - startScreenX);
                         panY = origPanY + (event.getY() - startScreenY);
+                        clampPan();
                         invalidate();
                     }
                     return true;
@@ -531,6 +588,12 @@ public class EditorCanvasView extends View {
                     dragKind = DragKind.NONE;
                     return true;
             }
+            return true;
+        }
+
+        // Ignore extra fingers outside Zoom mode so accidental pinches never zoom the canvas
+        isScaling = false;
+        if (event.getPointerCount() >= 2) {
             return true;
         }
 
@@ -670,15 +733,7 @@ public class EditorCanvasView extends View {
                 selectedLayerId = null;
                 if (listener != null) listener.onSelectionChanged(null);
             }
-            if (zoom > 1.01f) {
-                dragKind = DragKind.PAN;
-                origPanX = panX;
-                origPanY = panY;
-                startScreenX = sx;
-                startScreenY = sy;
-            } else {
-                dragKind = DragKind.NONE;
-            }
+            dragKind = DragKind.NONE;
         }
         invalidate();
     }
@@ -692,6 +747,8 @@ public class EditorCanvasView extends View {
         origLayerY = l.y;
         origLayerW = l.width;
         origLayerH = l.height;
+        origScaleX = l.scaleX;
+        origScaleY = l.scaleY;
         origRot = l.rotation;
         origFontSize = (l instanceof TextLayer) ? ((TextLayer) l).fontSize : 0f;
         startAngleDeg = (float) Math.toDegrees(Math.atan2(docY - l.y, docX - l.x));
@@ -705,6 +762,7 @@ public class EditorCanvasView extends View {
         if (dragKind == DragKind.PAN) {
             panX = origPanX + (sx - startScreenX);
             panY = origPanY + (sy - startScreenY);
+            clampPan();
             invalidate();
             return;
         }
@@ -753,6 +811,52 @@ public class EditorCanvasView extends View {
             }
             l.rotation = rot;
             didModifyTransform = true;
+        } else if (dragKind == DragKind.RESIZE_T || dragKind == DragKind.RESIZE_B
+                || dragKind == DragKind.RESIZE_L || dragKind == DragKind.RESIZE_R) {
+            // Independent edge stretching (taller/shorter or wider/narrower) with opposite edge anchored
+            float dx = docX - startDocX;
+            float dy = docY - startDocY;
+            double invRad = Math.toRadians(-origRot);
+            float invCos = (float) Math.cos(invRad);
+            float invSin = (float) Math.sin(invRad);
+            float localDx = dx * invCos - dy * invSin;
+            float localDy = dx * invSin + dy * invCos;
+
+            double wRad = Math.toRadians(origRot);
+            float wCos = (float) Math.cos(wRad);
+            float wSin = (float) Math.sin(wRad);
+
+            float absSx = Math.max(0.01f, Math.abs(origScaleX));
+            float absSy = Math.max(0.01f, Math.abs(origScaleY));
+            float signX = origScaleX < 0f ? -1f : 1f;
+            float signY = origScaleY < 0f ? -1f : 1f;
+            float origVisW = origLayerW * absSx;
+            float origVisH = origLayerH * absSy;
+
+            if (dragKind == DragKind.RESIZE_R || dragKind == DragKind.RESIZE_L) {
+                float delta = (dragKind == DragKind.RESIZE_R) ? localDx : -localDx;
+                float newVisW = Math.max(40f, Math.min(4000f, origVisW + delta));
+                float shiftLocalX = ((dragKind == DragKind.RESIZE_R) ? 1f : -1f) * (newVisW - origVisW) * 0.5f;
+                if (l instanceof TextLayer) {
+                    l.scaleX = signX * (newVisW / Math.max(1f, origLayerW));
+                } else {
+                    l.width = newVisW / absSx;
+                }
+                l.x = origLayerX + shiftLocalX * wCos;
+                l.y = origLayerY + shiftLocalX * wSin;
+            } else {
+                float delta = (dragKind == DragKind.RESIZE_B) ? localDy : -localDy;
+                float newVisH = Math.max(32f, Math.min(4000f, origVisH + delta));
+                float shiftLocalY = ((dragKind == DragKind.RESIZE_B) ? 1f : -1f) * (newVisH - origVisH) * 0.5f;
+                if (l instanceof TextLayer) {
+                    l.scaleY = signY * (newVisH / Math.max(1f, origLayerH));
+                } else {
+                    l.height = newVisH / absSy;
+                }
+                l.x = origLayerX - shiftLocalY * wSin;
+                l.y = origLayerY + shiftLocalY * wCos;
+            }
+            didModifyTransform = true;
         } else {
             // Corner resize preserving aspect smoothly
             float curDist = Math.max(24f, (float) Math.hypot(docX - l.x, docY - l.y));
@@ -772,7 +876,7 @@ public class EditorCanvasView extends View {
         float d = getResources().getDisplayMetrics().density;
         float hw = layer.width * Math.abs(layer.scaleX) * 0.5f;
         float hh = layer.height * Math.abs(layer.scaleY) * 0.5f;
-        float rotLocalY = hh + (28f * d) / Math.max(0.05f, baseFitScale * zoom);
+        float rotLocalY = hh + (40f * d) / Math.max(0.05f, baseFitScale * zoom);
 
         Matrix m = new Matrix();
         m.setRotate(layer.rotation);
@@ -780,7 +884,8 @@ public class EditorCanvasView extends View {
         m.postConcat(docToView);
 
         float[] pts = new float[]{
-                -hw, -hh, hw, -hh, hw, hh, -hw, hh, 0f, rotLocalY
+                -hw, -hh, hw, -hh, hw, hh, -hw, hh, 0f, rotLocalY,
+                0f, -hh, hw, 0f, 0f, hh, -hw, 0f
         };
         m.mapPoints(pts);
 
@@ -789,6 +894,11 @@ public class EditorCanvasView extends View {
         if (Math.hypot(sx - pts[2], sy - pts[3]) <= radius) return DragKind.RESIZE_TR;
         if (Math.hypot(sx - pts[4], sy - pts[5]) <= radius) return DragKind.RESIZE_BR;
         if (Math.hypot(sx - pts[6], sy - pts[7]) <= radius) return DragKind.RESIZE_BL;
+        float edgeRadius = radius * 0.95f;
+        if (Math.hypot(sx - pts[10], sy - pts[11]) <= edgeRadius) return DragKind.RESIZE_T;
+        if (Math.hypot(sx - pts[12], sy - pts[13]) <= edgeRadius) return DragKind.RESIZE_R;
+        if (Math.hypot(sx - pts[14], sy - pts[15]) <= edgeRadius) return DragKind.RESIZE_B;
+        if (Math.hypot(sx - pts[16], sy - pts[17]) <= edgeRadius) return DragKind.RESIZE_L;
         return DragKind.NONE;
     }
 
