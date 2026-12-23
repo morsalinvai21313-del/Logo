@@ -1,6 +1,6 @@
 {
-  "name": "Lumina",
-  "description": "Professional minimalist photo editor interface with clean white toolbars, canvas workspace, and modular editing studios.",
+  "name": "Designova",
+  "description": "Designova is a minimalist Android graphic design and photo studio featuring layers, vector shapes, custom fonts, interactive eyedropper background removal, and .dsn projects.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

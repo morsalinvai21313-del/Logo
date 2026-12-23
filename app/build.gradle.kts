@@ -9,11 +9,11 @@ plugins {
 }
 
 android {
-  namespace = "com.example"
+  namespace = "com.design.nova.studio"
   compileSdk { version = release(37) { minorApiLevel = 0 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.luminastudio.qrtxmp"
+    applicationId = "com.design.nova.studio"
     minSdk = 24
     targetSdk = 37
     versionCode = 1

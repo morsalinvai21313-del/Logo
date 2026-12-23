@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Lumina" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.Designova" parent="Theme.Material3.Light.NoActionBar">
         <!-- Surfaces: Pure White everywhere including top status bar & navigation bar -->
         <item name="colorPrimary">@color/accent_primary</item>
         <item name="colorOnPrimary">@color/text_on_accent</item>
@@ -27,12 +27,12 @@
         <item name="fontFamily">@font/inter</item>
     </style>
 
-    <style name="Theme.Lumina.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+    <style name="Theme.Designova.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="android:background">@color/surface_primary</item>
-        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Lumina.Dialog</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Designova.Dialog</item>
     </style>
 
-    <style name="ShapeAppearance.Lumina.Dialog" parent="ShapeAppearance.Material3.MediumComponent">
+    <style name="ShapeAppearance.Designova.Dialog" parent="ShapeAppearance.Material3.MediumComponent">
         <item name="cornerSize">@dimen/radius_lg</item>
     </style>
 </resources>

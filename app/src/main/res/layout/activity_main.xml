@@ -117,7 +117,7 @@
                     app:strokeColor="@color/canvas_border"
                     app:strokeWidth="1dp">
 
-                    <com.example.canvas.EditorCanvasView
+                    <com.design.nova.studio.canvas.EditorCanvasView
                         android:id="@+id/canvasView"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent" />

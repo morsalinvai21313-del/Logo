@@ -28,7 +28,7 @@
             android:layout_width="104dp"
             android:layout_height="104dp"
             android:alpha="0"
-            app:cardBackgroundColor="#2556DF"
+            app:cardBackgroundColor="#1E1B4B"
             app:cardCornerRadius="26dp"
             app:cardElevation="10dp"
             app:strokeWidth="0dp">
@@ -38,7 +38,7 @@
                 android:layout_height="match_parent"
                 android:contentDescription="@string/app_name"
                 android:scaleType="centerCrop"
-                android:src="@drawable/ic_lumina_icon_fg" />
+                android:src="@drawable/designova_app_icon_1798019623841" />
         </com.google.android.material.card.MaterialCardView>
 
         <TextView

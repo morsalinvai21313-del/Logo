@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Lumina</string>
-    <string name="brand_studio_name">Lumina Studio</string>
+    <string name="app_name">Designova</string>
+    <string name="brand_studio_name">Designova Studio</string>
     <string name="phase_badge">Studio</string>
 
     <!-- Top Toolbar Actions -->
@@ -139,7 +139,7 @@
     <string name="tool_resize">Resize</string>
     <string name="tool_color_filters">Filters</string>
     <string name="tool_eraser">Eraser</string>
-    <string name="tool_erase_color">Erase Color</string>
+    <string name="tool_erase_color">Remove BG</string>
 
     <!-- Effects Studio -->
     <string name="tool_vignette">Vignette</string>
@@ -190,8 +190,8 @@
     <string name="layer_type_image">Image Layer</string>
 
     <!-- About Dialog -->
-    <string name="about_version">Version 2.0 • Lumina Studio Editor</string>
-    <string name="about_description">A minimalist, full-featured Android photo and graphic design editor crafted in Java and native XML. Supports layers, merge, Bangla &amp; custom fonts, curved text, gradients, textures, 23 vector shapes, drawing, filters, crop, masks, .Pixprj projects, autosave, and transparent PNG/JPEG export.</string>
+    <string name="about_version">Version 2.0 • Designova Studio Editor</string>
+    <string name="about_description">A minimalist, full-featured Android photo and graphic design editor crafted in Java and native XML. Supports layers, merge, Bangla &amp; custom fonts, curved text, gradients, textures, 23 vector shapes, drawing, filters, crop, masks, interactive eyedropper background removal, .dsn projects, autosave, and transparent PNG/JPEG export.</string>
 
     <!-- Splash Screen -->
     <string name="splash_tagline">Photo &amp; Graphic Studio</string>
