@@ -32,9 +32,12 @@ public final class AppThemeManager {
         public final int accent;           // active icons / buttons
         public final int accentSoft;       // soft active pill background
         public final int divider;          // hairline divider
+        public final int canvasBgCenter;   // default theme-matched canvas radial center
+        public final int canvasBgEdge;     // default theme-matched canvas radial outer edge
 
         StudioTheme(String id, String label, int surfacePrimary, int surfaceWorkspace,
-                    int accent, int accentSoft, int divider) {
+                    int accent, int accentSoft, int divider,
+                    int canvasBgCenter, int canvasBgEdge) {
             this.id = id;
             this.label = label;
             this.surfacePrimary = surfacePrimary;
@@ -42,20 +45,27 @@ public final class AppThemeManager {
             this.accent = accent;
             this.accentSoft = accentSoft;
             this.divider = divider;
+            this.canvasBgCenter = canvasBgCenter;
+            this.canvasBgEdge = canvasBgEdge;
         }
     }
 
     public static final StudioTheme[] THEMES = {
             new StudioTheme("classic", "Classic White",
-                    0xFFFFFFFF, 0xFFF3F5F8, 0xFF2F5AF6, 0xFFEEF2FF, 0xFFE5E8EE),
+                    0xFFFFFFFF, 0xFFF3F5F8, 0xFF2F5AF6, 0xFFEEF2FF, 0xFFE5E8EE,
+                    0xFFCBD5F5, 0xFF6474A8),
             new StudioTheme("cyan", "Soft Cyan",
-                    0xFFF8FEFF, 0xFFEAF8FB, 0xFF0891B2, 0xFFDCF5FA, 0xFFD4EEF4),
+                    0xFFF8FEFF, 0xFFEAF8FB, 0xFF0891B2, 0xFFDCF5FA, 0xFFD4EEF4,
+                    0xFFC6E8EE, 0xFF4F8794),
             new StudioTheme("pink", "Soft Pink",
-                    0xFFFFF8FB, 0xFFFCEEF4, 0xFFDB2777, 0xFFFCE4F0, 0xFFF5D8E7),
+                    0xFFFFF8FB, 0xFFFCEEF4, 0xFFDB2777, 0xFFFCE4F0, 0xFFF5D8E7,
+                    0xFFF0C9DA, 0xFF9C667E),
             new StudioTheme("rose", "Rose Blush",
-                    0xFFFFF9FA, 0xFFFCEFF1, 0xFFE11D48, 0xFFFFE4E8, 0xFFF6DAE0),
+                    0xFFFFF9FA, 0xFFFCEFF1, 0xFFE11D48, 0xFFFFE4E8, 0xFFF6DAE0,
+                    0xFFE7BCB5, 0xFF9A6857),
             new StudioTheme("mint", "Fresh Mint",
-                    0xFFF7FFFC, 0xFFEAF7F2, 0xFF0D9488, 0xFFD8F6F0, 0xFFCFECE5)
+                    0xFFF7FFFC, 0xFFEAF7F2, 0xFF0D9488, 0xFFD8F6F0, 0xFFCFECE5,
+                    0xFFC4DFD2, 0xFF567D6C)
     };
 
     private static final String PREF_KEY = "lumina_theme_id";

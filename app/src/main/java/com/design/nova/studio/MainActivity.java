@@ -45,6 +45,7 @@ import com.design.nova.studio.canvas.LayerRenderer;
 import com.design.nova.studio.canvas.ShapePathBuilder;
 import com.design.nova.studio.dialogs.ColorPickerDialog;
 import com.design.nova.studio.dialogs.ExportDialog;
+import com.design.nova.studio.dialogs.RelativeSizeDialog;
 import com.design.nova.studio.dialogs.StudioFeatureDialogs;
 import com.design.nova.studio.dialogs.StudioFeatureDialogs.SliderSpec;
 import com.design.nova.studio.export.ExportManager;
@@ -220,6 +221,10 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
         });
         history.reset(project);
 
+        if (project.isThemeDefaultBg) {
+            project.backgroundType = ProjectModel.BG_GRADIENT;
+            project.bgColor = ColorSpec.radial(currentTheme.canvasBgCenter, currentTheme.canvasBgEdge);
+        }
         canvasView.setProject(project);
         selectTab(TAB_DESIGN);
         applyAppTheme(currentTheme);
@@ -1056,6 +1061,18 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
             if (sel == null) { toast("Select an object first"); return; }
             EditorToolActions.openQuickPosition(this, sel, currentTheme.accent, currentTheme.accentSoft);
         });
+        findViewById(R.id.toolImgRelativeSize).setOnClickListener(v -> {
+            LayerModel sel = getSelectedLayer();
+            if (sel == null) { toast("Select an image or object first"); return; }
+            String before = project.toJsonString();
+            beginHistory();
+            RelativeSizeDialog.show(
+                    this, sel, project.canvasWidth, project.canvasHeight,
+                    this::redrawCanvasAndSync,
+                    this::commitHistory,
+                    () -> cancelHistoryAndRestore(before)
+            );
+        });
         findViewById(R.id.toolImgOpacity).setOnClickListener(v -> {
             LayerModel sel = getSelectedLayer();
             if (sel != null) EditorToolActions.openOpacity(this, sel);
@@ -1064,13 +1081,14 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
         findViewById(R.id.toolImgFilters).setOnClickListener(v -> {
             ImageLayer il = requireSelectedImage();
             if (il == null) return;
-            StudioFeatureDialogs.showFilterDialog(this, il.adjustments.filterType, (filter, intensity) -> {
-                beginHistory();
-                il.adjustments.filterType = filter;
-                il.adjustments.filterIntensity = intensity;
-                commitHistory();
-                redrawCanvasAndSync();
-            });
+            String before = project.toJsonString();
+            beginHistory();
+            StudioFeatureDialogs.showFilterStudio(
+                    this, il.adjustments,
+                    this::redrawCanvasAndSync,
+                    this::commitHistory,
+                    () -> cancelHistoryAndRestore(before)
+            );
         });
         findViewById(R.id.toolImgStroke).setOnClickListener(v -> {
             ImageLayer il = requireSelectedImage();
@@ -1147,9 +1165,12 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
             presetCards[i].setStrokeWidth(dp(i == idx ? 2 : 1));
         }
         beginHistory();
+        project.isThemeDefaultBg = false;
         switch (idx) {
-            case 0: // Blank transparent
-                project.backgroundType = ProjectModel.BG_TRANSPARENT;
+            case 0: // Theme-matched default clean canvas
+                project.backgroundType = ProjectModel.BG_GRADIENT;
+                project.bgColor = ColorSpec.radial(currentTheme.canvasBgCenter, currentTheme.canvasBgEdge);
+                project.isThemeDefaultBg = true;
                 break;
             case 1: // Default Sage gradient
                 project.backgroundType = ProjectModel.BG_GRADIENT;
@@ -2009,6 +2030,7 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
             @Override
             public void onTransparent() {
                 beginHistory();
+                project.isThemeDefaultBg = false;
                 project.backgroundType = ProjectModel.BG_TRANSPARENT;
                 commitHistory();
                 redrawCanvasAndSync();
@@ -2018,6 +2040,7 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
             public void onSolid() {
                 ColorPickerDialog.show(MainActivity.this, "Background Color", project.bgColor, false, spec -> {
                     beginHistory();
+                    project.isThemeDefaultBg = false;
                     project.backgroundType = ProjectModel.BG_SOLID;
                     project.bgColor = spec;
                     commitHistory();
@@ -2034,6 +2057,7 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
                 }
                 ColorPickerDialog.show(MainActivity.this, "Background Gradient", grad, true, spec -> {
                     beginHistory();
+                    project.isThemeDefaultBg = false;
                     project.backgroundType = ProjectModel.BG_GRADIENT;
                     project.bgColor = spec;
                     commitHistory();
@@ -2273,10 +2297,15 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
         View editorShell = findViewById(R.id.editorShell);
         if (editorShell != null) editorShell.setBackgroundColor(t.surfacePrimary);
         if (workspaceArea != null) workspaceArea.setBackgroundColor(t.surfaceWorkspace);
+        if (project != null && project.isThemeDefaultBg) {
+            project.backgroundType = ProjectModel.BG_GRADIENT;
+            project.bgColor = ColorSpec.radial(t.canvasBgCenter, t.canvasBgEdge);
+        }
         if (canvasView != null) {
             canvasView.setWorkspaceBgColor(t.surfaceWorkspace);
             canvasView.setTransparentBackdropColor(transparentBackdropForTheme(t.id));
             canvasView.setAccentColor(t.accent);
+            canvasView.invalidate();
         }
         View brandDot = findViewById(R.id.topBrandDot);
         if (brandDot != null) {

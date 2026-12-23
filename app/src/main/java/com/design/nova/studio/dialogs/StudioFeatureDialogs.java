@@ -93,31 +93,112 @@ public final class StudioFeatureDialogs {
 
     public static void showTextEditor(@NonNull Context ctx, @NonNull String initial,
                                       @NonNull String title, @NonNull TextCallback cb) {
+        AppThemeManager.StudioTheme theme = AppThemeManager.getCurrent(ctx);
         Dialog d = baseDialog(ctx);
         LinearLayout root = whiteCard(ctx);
-        root.addView(dialogTitle(ctx, title));
+
+        // Top toolbar row: Title + TT case toggle + Clear/Trash icon
+        LinearLayout topBar = new LinearLayout(ctx);
+        topBar.setOrientation(LinearLayout.HORIZONTAL);
+        topBar.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView tvTitle = dialogTitle(ctx, title);
+        topBar.addView(tvTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        // TT Case Toggle pill (switches lowercase <-> UPPERCASE smoothly)
+        TextView btnCase = new TextView(ctx);
+        btnCase.setText("TT");
+        btnCase.setTextSize(13);
+        btnCase.setTypeface(null, Typeface.BOLD);
+        btnCase.setGravity(Gravity.CENTER);
+        btnCase.setContentDescription("Toggle uppercase and lowercase");
+        LinearLayout.LayoutParams caseLp = new LinearLayout.LayoutParams(dp(ctx, 42), dp(ctx, 36));
+        caseLp.rightMargin = dp(ctx, 6);
+        topBar.addView(btnCase, caseLp);
+
+        // Clear/Delete text icon button
+        android.widget.ImageButton btnTrash = new android.widget.ImageButton(ctx);
+        btnTrash.setImageResource(R.drawable.ic_delete);
+        btnTrash.setColorFilter(ContextCompat.getColor(ctx, R.color.danger));
+        btnTrash.setBackground(AppThemeManager.createRoundedPill(
+                theme.surfaceWorkspace, theme.divider, dp(ctx, 10), dp(ctx, 1)));
+        btnTrash.setPadding(dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8));
+        btnTrash.setContentDescription("Clear text");
+        topBar.addView(btnTrash, new LinearLayout.LayoutParams(dp(ctx, 38), dp(ctx, 36)));
+        root.addView(topBar);
 
         EditText et = new EditText(ctx);
         et.setText(initial);
         et.setSelection(initial.length());
         et.setHint("Type English or বাংলা text...");
-        et.setMinLines(3);
-        et.setMaxLines(6);
+        et.setMinLines(4);
+        et.setMaxLines(7);
+        et.setTextSize(15);
         et.setGravity(Gravity.TOP | Gravity.START);
-        et.setPadding(dp(ctx, 12), dp(ctx, 12), dp(ctx, 12), dp(ctx, 12));
-        et.setBackgroundResource(R.drawable.bg_shape_cell);
+        et.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12));
+        et.setBackground(AppThemeManager.createRoundedPill(
+                theme.surfaceWorkspace, theme.divider, dp(ctx, 14), dp(ctx, 1)));
         et.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
         LinearLayout.LayoutParams etLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         etLp.topMargin = dp(ctx, 12);
         root.addView(et, etLp);
 
+        TextView tvCount = new TextView(ctx);
+        tvCount.setTextSize(11);
+        tvCount.setTextColor(ContextCompat.getColor(ctx, R.color.text_tertiary));
+        LinearLayout.LayoutParams cntLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cntLp.topMargin = dp(ctx, 6);
+        tvCount.setText(initial.length() + " chars");
+        root.addView(tvCount, cntLp);
+
+        final boolean[] isUpper = {false};
+        Runnable styleCaseBtn = () -> {
+            btnCase.setBackground(AppThemeManager.createRoundedPill(
+                    isUpper[0] ? theme.accentSoft : theme.surfaceWorkspace,
+                    isUpper[0] ? theme.accent : theme.divider,
+                    dp(ctx, 10), isUpper[0] ? dp(ctx, 1) : dp(ctx, 1)));
+            btnCase.setTextColor(isUpper[0] ? theme.accent : ContextCompat.getColor(ctx, R.color.text_primary));
+        };
+        styleCaseBtn.run();
+
+        btnCase.setOnClickListener(v -> {
+            String cur = et.getText().toString();
+            if (cur.isEmpty()) return;
+            String upper = cur.toUpperCase(Locale.getDefault());
+            String lower = cur.toLowerCase(Locale.getDefault());
+            if (!cur.equals(upper)) {
+                et.setText(upper);
+                isUpper[0] = true;
+            } else {
+                et.setText(lower);
+                isUpper[0] = false;
+            }
+            et.setSelection(et.getText().length());
+            styleCaseBtn.run();
+        });
+
+        et.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(android.text.Editable s) {
+                tvCount.setText(s.length() + " chars");
+            }
+        });
+
+        btnTrash.setOnClickListener(v -> {
+            et.setText("");
+            isUpper[0] = false;
+            styleCaseBtn.run();
+        });
+
         final boolean[] handled = {false};
         LinearLayout row = actionRow(ctx);
-        TextView btnClear = pillBtn(ctx, "Clear", false);
         TextView btnCancel = pillBtn(ctx, ctx.getString(R.string.action_cancel), false);
-        TextView btnOk = pillBtn(ctx, "Done", true);
-        btnClear.setOnClickListener(v -> et.setText(""));
+        TextView btnOk = pillBtn(ctx, "OK", true);
+        btnOk.setBackground(AppThemeManager.createRoundedPill(theme.accent, theme.accent, dp(ctx, 12), 0));
+        btnOk.setTextColor(Color.WHITE);
         btnCancel.setOnClickListener(v -> { handled[0] = true; d.dismiss(); });
         btnOk.setOnClickListener(v -> {
             if (handled[0]) return;
@@ -134,12 +215,16 @@ public final class StudioFeatureDialogs {
                 cb.onText(out);
             }
         });
-        row.addView(btnClear, marginEnd(ctx, ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 42), 8));
         row.addView(btnCancel, marginEnd(ctx, ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 42), 8));
         row.addView(btnOk, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 42)));
         root.addView(row);
 
-        showCard(d, ctx, root, 0.90f);
+        showCard(d, ctx, root, 0.92f);
+        Window w = d.getWindow();
+        if (w != null) {
+            w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+                    | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
     }
 
     public static void showConfirmDialog(@NonNull Context ctx, @NonNull String title,
@@ -351,6 +436,234 @@ public final class StudioFeatureDialogs {
         }
         root.addView(grid, gridLp);
         showBottomSheetCard(d, ctx, root);
+    }
+
+    /**
+     * Interactive bottom-docked Color Filters & Adjustments studio.
+     * Combines quick filter preset pills with live Hue, Saturation, Brightness, and Contrast sliders,
+     * -/+ steppers, Reset button, and auto-apply on dismiss.
+     */
+    public static void showFilterStudio(@NonNull Context ctx, @NonNull ImageAdjustments adj,
+                                        @NonNull Runnable onLiveChange,
+                                        @NonNull Runnable onCommit,
+                                        @NonNull Runnable onResetRestore) {
+        AppThemeManager.StudioTheme theme = AppThemeManager.getCurrent(ctx);
+        Dialog d = baseDialog(ctx);
+        LinearLayout root = bottomSheetCard(ctx);
+
+        // Header row: Title + Reset + Done
+        LinearLayout header = new LinearLayout(ctx);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.addView(dialogTitle(ctx, "Color Filters"),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView btnReset = pillBtn(ctx, "Reset", false);
+        LinearLayout.LayoutParams rstLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 34));
+        rstLp.rightMargin = dp(ctx, 6);
+        header.addView(btnReset, rstLp);
+
+        TextView btnDone = new TextView(ctx);
+        btnDone.setText("Done");
+        btnDone.setTextSize(12);
+        btnDone.setTypeface(null, Typeface.BOLD);
+        btnDone.setGravity(Gravity.CENTER);
+        btnDone.setPadding(dp(ctx, 14), 0, dp(ctx, 14), 0);
+        btnDone.setTextColor(Color.WHITE);
+        btnDone.setBackground(AppThemeManager.createRoundedPill(theme.accent, theme.accent, dp(ctx, 10), 0));
+        header.addView(btnDone, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 34)));
+        root.addView(header);
+
+        // Horizontal Preset Chips Row
+        String[] keys = {
+                ImageAdjustments.FILTER_NONE, ImageAdjustments.FILTER_VIBRANT,
+                ImageAdjustments.FILTER_WARM, ImageAdjustments.FILTER_COOL,
+                ImageAdjustments.FILTER_GRAYSCALE, ImageAdjustments.FILTER_SEPIA,
+                ImageAdjustments.FILTER_VINTAGE, ImageAdjustments.FILTER_FADE,
+                ImageAdjustments.FILTER_DRAMATIC, ImageAdjustments.FILTER_FILM,
+                ImageAdjustments.FILTER_INVERT
+        };
+        String[] labels = {
+                "Original", "Vibrant", "Warm", "Cool",
+                "B&W", "Sepia", "Vintage", "Fade",
+                "Dramatic", "Film", "Invert"
+        };
+        android.widget.HorizontalScrollView hsv = new android.widget.HorizontalScrollView(ctx);
+        hsv.setHorizontalScrollBarEnabled(false);
+        LinearLayout chipRow = new LinearLayout(ctx);
+        chipRow.setOrientation(LinearLayout.HORIZONTAL);
+        TextView[] chips = new TextView[keys.length];
+
+        Runnable refreshChips = () -> {
+            for (int i = 0; i < keys.length; i++) {
+                boolean active = keys[i].equals(adj.filterType);
+                chips[i].setBackground(AppThemeManager.createRoundedPill(
+                        active ? theme.accentSoft : theme.surfaceWorkspace,
+                        active ? theme.accent : theme.divider,
+                        dp(ctx, 10), active ? dp(ctx, 1) : dp(ctx, 1)));
+                chips[i].setTextColor(active ? theme.accent : ContextCompat.getColor(ctx, R.color.text_primary));
+            }
+        };
+
+        for (int i = 0; i < keys.length; i++) {
+            String key = keys[i];
+            TextView chip = new TextView(ctx);
+            chip.setText(labels[i]);
+            chip.setGravity(Gravity.CENTER);
+            chip.setTextSize(11.5f);
+            chip.setTypeface(null, Typeface.BOLD);
+            chip.setPadding(dp(ctx, 12), 0, dp(ctx, 12), 0);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 32));
+            clp.rightMargin = dp(ctx, 6);
+            chip.setLayoutParams(clp);
+            chip.setOnClickListener(v -> {
+                adj.filterType = key;
+                adj.filterIntensity = 100f;
+                refreshChips.run();
+                onLiveChange.run();
+            });
+            chips[i] = chip;
+            chipRow.addView(chip);
+        }
+        hsv.addView(chipRow);
+        LinearLayout.LayoutParams hsvLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hsvLp.topMargin = dp(ctx, 8);
+        root.addView(hsv, hsvLp);
+        refreshChips.run();
+
+        // Scrollable 4 Live Sliders: Hue, Saturation, Brightness, Contrast
+        ScrollView sv = new ScrollView(ctx);
+        LinearLayout sliders = new LinearLayout(ctx);
+        sliders.setOrientation(LinearLayout.VERTICAL);
+
+        final List<SeekBar> seekRefs = new java.util.ArrayList<>();
+        final List<TextView> valRefs = new java.util.ArrayList<>();
+        final int[] mins = {-180, -100, -100, -100};
+        final int[] maxs = {180, 100, 100, 100};
+        final String[] names = {"Hue", "Saturation", "Brightness", "Contrast"};
+        final String[] suffixes = {"°", "", "", ""};
+        final int[] initialVals = {
+                Math.round(adj.hue),
+                Math.round(adj.saturation),
+                Math.round(adj.brightness),
+                Math.round(adj.contrast)
+        };
+        final boolean[] suppress = {false};
+
+        for (int i = 0; i < 4; i++) {
+            final int idx = i;
+            LinearLayout lr = new LinearLayout(ctx);
+            lr.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams lrLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lrLp.topMargin = dp(ctx, i == 0 ? 10 : 6);
+            lr.setLayoutParams(lrLp);
+            TextView lbl = new TextView(ctx);
+            lbl.setText(names[i]);
+            lbl.setTextSize(12);
+            lbl.setTypeface(null, Typeface.BOLD);
+            lbl.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
+            lr.addView(lbl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView tvVal = new TextView(ctx);
+            tvVal.setText(initialVals[i] + suffixes[i]);
+            tvVal.setTextSize(12);
+            tvVal.setTypeface(null, Typeface.BOLD);
+            tvVal.setTextColor(theme.accent);
+            lr.addView(tvVal);
+            sliders.addView(lr);
+
+            LinearLayout sr = new LinearLayout(ctx);
+            sr.setOrientation(LinearLayout.HORIZONTAL);
+            sr.setGravity(Gravity.CENTER_VERTICAL);
+            TextView minus = miniStepBtn(ctx, "−", theme);
+            SeekBar seek = new SeekBar(ctx);
+            seek.setMax(maxs[i] - mins[i]);
+            seek.setProgress(initialVals[i] - mins[i]);
+            seek.setProgressTintList(android.content.res.ColorStateList.valueOf(theme.accent));
+            seek.setThumbTintList(android.content.res.ColorStateList.valueOf(theme.accent));
+            TextView plus = miniStepBtn(ctx, "+", theme);
+            sr.addView(minus, new LinearLayout.LayoutParams(dp(ctx, 34), dp(ctx, 34)));
+            sr.addView(seek, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            sr.addView(plus, new LinearLayout.LayoutParams(dp(ctx, 34), dp(ctx, 34)));
+            sliders.addView(sr);
+
+            java.util.function.IntConsumer applyVal = v -> {
+                int clamped = Math.max(mins[idx], Math.min(maxs[idx], v));
+                tvVal.setText(clamped + suffixes[idx]);
+                if (idx == 0) adj.hue = clamped;
+                else if (idx == 1) adj.saturation = clamped;
+                else if (idx == 2) adj.brightness = clamped;
+                else adj.contrast = clamped;
+                onLiveChange.run();
+            };
+
+            seek.setOnSeekBarChangeListener(new ColorPickerDialog.SimpleSeek(p -> {
+                if (suppress[0]) return;
+                applyVal.accept(mins[idx] + p);
+            }));
+            minus.setOnClickListener(v -> {
+                int next = Math.max(mins[idx], mins[idx] + seek.getProgress() - (idx == 0 ? 5 : 4));
+                seek.setProgress(next - mins[idx]);
+                applyVal.accept(next);
+            });
+            plus.setOnClickListener(v -> {
+                int next = Math.min(maxs[idx], mins[idx] + seek.getProgress() + (idx == 0 ? 5 : 4));
+                seek.setProgress(next - mins[idx]);
+                applyVal.accept(next);
+            });
+
+            seekRefs.add(seek);
+            valRefs.add(tvVal);
+        }
+        sv.addView(sliders);
+        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 212));
+        root.addView(sv, svLp);
+
+        final boolean[] resetPressed = {false};
+        btnReset.setOnClickListener(v -> {
+            adj.filterType = ImageAdjustments.FILTER_NONE;
+            adj.filterIntensity = 100f;
+            adj.hue = 0f;
+            adj.saturation = 0f;
+            adj.brightness = 0f;
+            adj.contrast = 0f;
+            suppress[0] = true;
+            for (int i = 0; i < 4; i++) {
+                seekRefs.get(i).setProgress(-mins[i]);
+                valRefs.get(i).setText("0" + suffixes[i]);
+            }
+            suppress[0] = false;
+            refreshChips.run();
+            onLiveChange.run();
+        });
+        btnDone.setOnClickListener(v -> d.dismiss());
+
+        d.setOnDismissListener(di -> {
+            if (!resetPressed[0]) {
+                onLiveChange.run();
+                onCommit.run();
+            } else {
+                onResetRestore.run();
+            }
+        });
+        showBottomSheetCard(d, ctx, root);
+    }
+
+    private static TextView miniStepBtn(Context ctx, String label, AppThemeManager.StudioTheme theme) {
+        TextView tv = new TextView(ctx);
+        tv.setText(label);
+        tv.setTextSize(16);
+        tv.setTypeface(null, Typeface.BOLD);
+        tv.setGravity(Gravity.CENTER);
+        tv.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
+        tv.setBackground(AppThemeManager.createRoundedPill(
+                theme.surfaceWorkspace, theme.divider, dp(ctx, 9), dp(ctx, 1)));
+        return tv;
     }
 
     public static void showTextureDialog(@NonNull Context ctx, @NonNull TextureCallback cb) {

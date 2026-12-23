@@ -137,6 +137,7 @@
     <string name="tool_crop">Crop</string>
     <string name="tool_rotate">Rotate</string>
     <string name="tool_resize">Resize</string>
+    <string name="tool_relative_size">Rel. Size</string>
     <string name="tool_color_filters">Filters</string>
     <string name="tool_eraser">Eraser</string>
     <string name="tool_erase_color">Remove BG</string>

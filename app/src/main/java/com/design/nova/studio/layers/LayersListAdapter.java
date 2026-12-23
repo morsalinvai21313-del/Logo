@@ -87,7 +87,7 @@ public class LayersListAdapter extends RecyclerView.Adapter<LayersListAdapter.VH
 
         // Render crisp mini thumbnail directly from LayerRenderer
         try {
-            Bitmap thumb = LayerRenderer.renderLayerThumbnail(ctx, layer, 84);
+            Bitmap thumb = LayerRenderer.renderLayerThumbnail(ctx, layer, 60);
             h.imgThumb.setImageBitmap(thumb);
         } catch (Exception e) {
             h.imgThumb.setImageResource(fallbackIcon(layer.type));
@@ -97,7 +97,7 @@ public class LayersListAdapter extends RecyclerView.Adapter<LayersListAdapter.VH
         float d = ctx.getResources().getDisplayMetrics().density;
         if (isSelected) {
             h.root.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
-                    accentSoftColor, accentColor, Math.round(10 * d), Math.round(1.5f * d)));
+                    accentSoftColor, accentColor, Math.round(8 * d), Math.round(1.2f * d)));
         } else {
             h.root.setBackgroundResource(R.drawable.bg_card_rounded);
         }

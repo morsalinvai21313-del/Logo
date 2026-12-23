@@ -30,9 +30,10 @@ public class ProjectModel {
     public int canvasWidth = 1080;
     public int canvasHeight = 1080;
 
-    public String backgroundType = BG_TRANSPARENT;
-    public ColorSpec bgColor = ColorSpec.solid(Color.WHITE);
+    public String backgroundType = BG_GRADIENT;
+    public ColorSpec bgColor = ColorSpec.radial(0xFFCBD5F5, 0xFF6474A8);
     public String bgImagePath = "";
+    public boolean isThemeDefaultBg = true;
 
     public ImageAdjustments globalEffects = new ImageAdjustments();
 
@@ -61,6 +62,7 @@ public class ProjectModel {
         o.put("backgroundType", backgroundType);
         o.put("bgColor", bgColor.toJson());
         o.put("bgImagePath", bgImagePath);
+        o.put("isThemeDefaultBg", isThemeDefaultBg);
         o.put("globalEffects", globalEffects.toJson());
         JSONArray arr = new JSONArray();
         for (LayerModel l : layers) {
@@ -90,6 +92,7 @@ public class ProjectModel {
         p.backgroundType = o.optString("backgroundType", BG_TRANSPARENT);
         p.bgColor = ColorSpec.fromJson(o.optJSONObject("bgColor"));
         p.bgImagePath = o.optString("bgImagePath", "");
+        p.isThemeDefaultBg = o.optBoolean("isThemeDefaultBg", false);
         p.globalEffects = ImageAdjustments.fromJson(o.optJSONObject("globalEffects"));
         JSONArray arr = o.optJSONArray("layers");
         if (arr != null) {

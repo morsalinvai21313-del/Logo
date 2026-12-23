@@ -34,6 +34,11 @@
             <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_resize" />
         </LinearLayout>
 
+        <LinearLayout android:id="@+id/toolImgRelativeSize" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_relative_size" android:src="@drawable/ic_rel_position" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_relative_size" />
+        </LinearLayout>
+
         <LinearLayout android:id="@+id/toolImgOpacity" style="@style/Lumina.ToolTile">
             <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_opacity" android:src="@drawable/ic_opacity" />
             <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_opacity" />

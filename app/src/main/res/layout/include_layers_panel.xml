@@ -14,15 +14,15 @@
         android:layout_height="match_parent"
         android:background="#120F172A" />
 
-    <!-- Compact Floating Right-Side Layers Drawer -->
+    <!-- Tall, Sleek Floating Right-Side Layers Drawer -->
     <LinearLayout
         android:id="@+id/layersSheetCard"
-        android:layout_width="244dp"
-        android:layout_height="360dp"
+        android:layout_width="254dp"
+        android:layout_height="match_parent"
         android:layout_gravity="end|top"
-        android:layout_marginTop="104dp"
+        android:layout_marginTop="74dp"
         android:layout_marginEnd="6dp"
-        android:layout_marginBottom="132dp"
+        android:layout_marginBottom="92dp"
         android:background="@drawable/bg_card_rounded"
         android:elevation="12dp"
         android:orientation="vertical">

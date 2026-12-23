@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -36,6 +37,7 @@ public final class ExportManager {
 
     public static final int FORMAT_PNG = 0;
     public static final int FORMAT_JPEG = 1;
+    public static final int FORMAT_PDF = 2;
 
     public interface ExportCallback {
         void onSuccess(Uri uri, String message);
@@ -59,7 +61,7 @@ public final class ExportManager {
         int safeH = Math.max(100, Math.min(4096, targetH));
         Bitmap bmp = Bitmap.createBitmap(safeW, safeH, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bmp);
-        if (format == FORMAT_JPEG || !transparentPng) {
+        if (format == FORMAT_JPEG || format == FORMAT_PDF || !transparentPng) {
             canvas.drawColor(jpegBgColor == 0 ? Color.WHITE : jpegBgColor);
         } else {
             canvas.drawColor(Color.TRANSPARENT);
@@ -88,9 +90,53 @@ public final class ExportManager {
             Bitmap bmp = null;
             try {
                 bmp = renderExportBitmap(context, snapshot, targetW, targetH, format, Color.WHITE, transparentPng);
+                String ts = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
+
+                if (format == FORMAT_PDF) {
+                    String fileName = "Designova_" + ts + ".pdf";
+                    Uri savedUri;
+                    String locationMsg;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        ContentResolver resolver = context.getContentResolver();
+                        ContentValues cv = new ContentValues();
+                        cv.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
+                        cv.put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf");
+                        cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOCUMENTS + "/Designova");
+                        cv.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                        savedUri = resolver.insert(MediaStore.Files.getContentUri("external"), cv);
+                        if (savedUri == null) {
+                            throw new IllegalStateException("Could not create PDF file");
+                        }
+                        try (OutputStream os = resolver.openOutputStream(savedUri)) {
+                            if (os == null) throw new IllegalStateException("Could not open PDF stream");
+                            writeBitmapPdf(bmp, os);
+                        }
+                        ContentValues done = new ContentValues();
+                        done.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                        resolver.update(savedUri, done, null, null);
+                        locationMsg = "Saved PDF to Documents/Designova/" + fileName;
+                    } else {
+                        File dir = new File(context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "Designova");
+                        if (!dir.exists()) {
+                            //noinspection ResultOfMethodCallIgnored
+                            dir.mkdirs();
+                        }
+                        File pdfFile = new File(dir, fileName);
+                        try (FileOutputStream fos = new FileOutputStream(pdfFile)) {
+                            writeBitmapPdf(bmp, fos);
+                        }
+                        savedUri = FileProvider.getUriForFile(
+                                context, context.getPackageName() + ".fileprovider", pdfFile);
+                        locationMsg = "Saved PDF: " + fileName;
+                    }
+                    final Uri finalUri = savedUri;
+                    final String finalMsg = locationMsg;
+                    MAIN.post(() -> callback.onSuccess(finalUri, finalMsg));
+                    return;
+                }
+
                 String ext = (format == FORMAT_PNG) ? "png" : "jpg";
                 String mime = (format == FORMAT_PNG) ? "image/png" : "image/jpeg";
-                String ts = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
                 String fileName = "Designova_" + ts + "." + ext;
 
                 ContentResolver resolver = context.getContentResolver();
@@ -146,13 +192,18 @@ public final class ExportManager {
                     //noinspection ResultOfMethodCallIgnored
                     dir.mkdirs();
                 }
-                String ext = (format == FORMAT_PNG) ? "png" : "jpg";
-                String mime = (format == FORMAT_PNG) ? "image/png" : "image/jpeg";
+                String ext = (format == FORMAT_PDF) ? "pdf" : (format == FORMAT_PNG ? "png" : "jpg");
+                String mime = (format == FORMAT_PDF) ? "application/pdf"
+                        : (format == FORMAT_PNG ? "image/png" : "image/jpeg");
                 File outFile = new File(dir, "designova_share." + ext);
                 try (FileOutputStream fos = new FileOutputStream(outFile)) {
-                    Bitmap.CompressFormat cf = (format == FORMAT_PNG)
-                            ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG;
-                    bmp.compress(cf, Math.max(10, Math.min(100, quality)), fos);
+                    if (format == FORMAT_PDF) {
+                        writeBitmapPdf(bmp, fos);
+                    } else {
+                        Bitmap.CompressFormat cf = (format == FORMAT_PNG)
+                                ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG;
+                        bmp.compress(cf, Math.max(10, Math.min(100, quality)), fos);
+                    }
                 }
                 Uri shareUri = FileProvider.getUriForFile(
                         context, context.getPackageName() + ".fileprovider", outFile);
@@ -171,5 +222,19 @@ public final class ExportManager {
                 if (bmp != null && !bmp.isRecycled()) bmp.recycle();
             }
         });
+    }
+
+    private static void writeBitmapPdf(Bitmap bmp, OutputStream os) throws Exception {
+        PdfDocument doc = new PdfDocument();
+        try {
+            PdfDocument.PageInfo info = new PdfDocument.PageInfo.Builder(
+                    bmp.getWidth(), bmp.getHeight(), 1).create();
+            PdfDocument.Page page = doc.startPage(info);
+            page.getCanvas().drawBitmap(bmp, 0f, 0f, null);
+            doc.finishPage(page);
+            doc.writeTo(os);
+        } finally {
+            doc.close();
+        }
     }
 }

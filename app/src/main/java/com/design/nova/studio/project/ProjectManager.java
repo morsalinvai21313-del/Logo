@@ -100,7 +100,9 @@ public final class ProjectManager {
     public static boolean hasMeaningfulContent(@Nullable ProjectModel project) {
         if (project == null) return false;
         if (!project.layers.isEmpty()) return true;
-        if (!ProjectModel.BG_TRANSPARENT.equals(project.backgroundType)) return true;
+        if (ProjectModel.BG_SOLID.equals(project.backgroundType)
+                || ProjectModel.BG_IMAGE.equals(project.backgroundType)) return true;
+        if (!project.isThemeDefaultBg && !ProjectModel.BG_TRANSPARENT.equals(project.backgroundType)) return true;
         return project.canvasWidth != 1080 || project.canvasHeight != 1080;
     }
 

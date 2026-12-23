@@ -92,10 +92,112 @@ public final class StudioDialogs {
             @NonNull CanvasSizeCallback callback
     ) {
         Dialog dialog = createRoundedDialog(context, R.layout.dialog_canvas_size);
+        com.design.nova.studio.utils.AppThemeManager.StudioTheme theme =
+                com.design.nova.studio.utils.AppThemeManager.getCurrent(context);
+
         EditText inputWidth = dialog.findViewById(R.id.inputCanvasWidth);
         EditText inputHeight = dialog.findViewById(R.id.inputCanvasHeight);
+        TextView txtRatio = dialog.findViewById(R.id.txtCanvasAspectRatio);
+        android.widget.Spinner spinner = dialog.findViewById(R.id.spinnerCanvasPreset);
+        TextView btnApply = dialog.findViewById(R.id.btnSizeApply);
+        btnApply.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
+                theme.accent, theme.accent, Math.round(12 * context.getResources().getDisplayMetrics().density), 0));
+
+        txtRatio.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
+                theme.accentSoft, theme.accent, Math.round(12 * context.getResources().getDisplayMetrics().density), 0));
+        txtRatio.setTextColor(theme.accent);
+
+        final String[] presetLabels = {
+                "Custom",
+                "Square (1080 × 1080)",
+                "Profile Picture (1000 × 1000)",
+                "YouTube Thumbnail (1280 × 720)",
+                "YouTube Channel Banner (2560 × 1440)",
+                "Facebook Cover Art (820 × 312)",
+                "Twitter / X Header (1500 × 500)",
+                "Instagram Story / Reels (1080 × 1920)",
+                "Social Post 4:5 (1080 × 1350)",
+                "Poster A4 HD (1414 × 2000)"
+        };
+        final int[][] presetSizes = {
+                {0, 0},
+                {1080, 1080},
+                {1000, 1000},
+                {1280, 720},
+                {2560, 1440},
+                {820, 312},
+                {1500, 500},
+                {1080, 1920},
+                {1080, 1350},
+                {1414, 2000}
+        };
+
+        android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
+                context, android.R.layout.simple_spinner_dropdown_item, presetLabels);
+        spinner.setAdapter(adapter);
+
+        final boolean[] programmatic = {false};
+
+        Runnable updateRatio = () -> {
+            int w = parsePositive(inputWidth.getText().toString(), currentWidth);
+            int h = parsePositive(inputHeight.getText().toString(), currentHeight);
+            txtRatio.setText("Ratio " + formatAspectRatio(w, h));
+        };
+
         inputWidth.setText(String.valueOf(currentWidth));
         inputHeight.setText(String.valueOf(currentHeight));
+        updateRatio.run();
+
+        int matchedIdx = 0;
+        for (int i = 1; i < presetSizes.length; i++) {
+            if (presetSizes[i][0] == currentWidth && presetSizes[i][1] == currentHeight) {
+                matchedIdx = i;
+                break;
+            }
+        }
+        programmatic[0] = true;
+        spinner.setSelection(matchedIdx, false);
+        programmatic[0] = false;
+
+        spinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                if (programmatic[0] || position <= 0) return;
+                programmatic[0] = true;
+                inputWidth.setText(String.valueOf(presetSizes[position][0]));
+                inputHeight.setText(String.valueOf(presetSizes[position][1]));
+                programmatic[0] = false;
+                updateRatio.run();
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+        });
+
+        android.text.TextWatcher watcher = new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(android.text.Editable s) {
+                if (programmatic[0]) return;
+                updateRatio.run();
+                int w = parsePositive(inputWidth.getText().toString(), 0);
+                int h = parsePositive(inputHeight.getText().toString(), 0);
+                int match = 0;
+                for (int i = 1; i < presetSizes.length; i++) {
+                    if (presetSizes[i][0] == w && presetSizes[i][1] == h) {
+                        match = i;
+                        break;
+                    }
+                }
+                if (spinner.getSelectedItemPosition() != match) {
+                    programmatic[0] = true;
+                    spinner.setSelection(match, false);
+                    programmatic[0] = false;
+                }
+            }
+        };
+        inputWidth.addTextChangedListener(watcher);
+        inputHeight.addTextChangedListener(watcher);
 
         TextView presetSquare = dialog.findViewById(R.id.presetSizeSquare);
         TextView presetPortrait = dialog.findViewById(R.id.presetSizePortrait);
@@ -106,18 +208,18 @@ public final class StudioDialogs {
 
         TextView[] allPresets = new TextView[]{
                 presetSquare, presetPortrait, presetStory,
-                presetLandscape, presetPost, presetBanner
+                presetLandscape, presetBanner, presetPost
         };
 
         bindPresetChip(context, presetSquare, allPresets, inputWidth, inputHeight, 1080, 1080);
-        bindPresetChip(context, presetPortrait, allPresets, inputWidth, inputHeight, 1080, 1350);
+        bindPresetChip(context, presetPortrait, allPresets, inputWidth, inputHeight, 820, 312);
         bindPresetChip(context, presetStory, allPresets, inputWidth, inputHeight, 1080, 1920);
         bindPresetChip(context, presetLandscape, allPresets, inputWidth, inputHeight, 1280, 720);
-        bindPresetChip(context, presetPost, allPresets, inputWidth, inputHeight, 1200, 800);
-        bindPresetChip(context, presetBanner, allPresets, inputWidth, inputHeight, 1600, 800);
+        bindPresetChip(context, presetBanner, allPresets, inputWidth, inputHeight, 2560, 1440);
+        bindPresetChip(context, presetPost, allPresets, inputWidth, inputHeight, 1500, 500);
 
         dialog.findViewById(R.id.btnSizeCancel).setOnClickListener(v -> dialog.dismiss());
-        dialog.findViewById(R.id.btnSizeApply).setOnClickListener(v -> {
+        btnApply.setOnClickListener(v -> {
             int w = parsePositive(inputWidth.getText().toString(), currentWidth);
             int h = parsePositive(inputHeight.getText().toString(), currentHeight);
             dialog.dismiss();
@@ -125,7 +227,27 @@ public final class StudioDialogs {
         });
 
         dialog.show();
-        sizeDialogWidth(dialog, context, 0.90f);
+        sizeDialogWidth(dialog, context, 0.92f);
+    }
+
+    private static String formatAspectRatio(int w, int h) {
+        if (w <= 0 || h <= 0) return "1:1";
+        int a = w, b = h;
+        while (b != 0) {
+            int t = a % b;
+            a = b;
+            b = t;
+        }
+        int rw = w / a;
+        int rh = h / a;
+        if (rw > 30 || rh > 30) {
+            if (w >= h) {
+                return String.format(java.util.Locale.US, "%.1f:1", w / (float) h);
+            } else {
+                return String.format(java.util.Locale.US, "1:%.1f", h / (float) w);
+            }
+        }
+        return rw + ":" + rh;
     }
 
     public static void showAboutDialog(@NonNull Context context) {
