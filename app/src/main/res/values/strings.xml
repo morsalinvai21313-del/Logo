@@ -94,6 +94,7 @@
     <string name="obj_preview_image_label">Sample Photo</string>
 
     <!-- Shape Studio -->
+    <string name="tool_edit_shape">Edit</string>
     <string name="tool_shapes">Shapes</string>
     <string name="tool_stickers">Stickers</string>
     <string name="tool_draw">Draw</string>

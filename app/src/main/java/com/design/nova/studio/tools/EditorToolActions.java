@@ -502,7 +502,8 @@ public final class EditorToolActions {
                     host.redrawCanvasAndSync();
                 }),
                 Arrays.asList(
-                        new SliderSpec("Stroke Width", 0, 40, Math.round(l.stroke.width), " px", v -> {
+                        new SliderSpec("Stroke Width", 0, Math.max(100, Math.round(l.stroke.width)),
+                                Math.round(l.stroke.width), " px", v -> {
                             l.stroke.width = v; host.redrawCanvasAndSync();
                         }),
                         new SliderSpec("Style (0 Solid, 1 Dash, 2 Dot)", 0, 2, l.stroke.dashStyle, "", v -> {

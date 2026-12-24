@@ -79,6 +79,8 @@ public class EditorCanvasView extends View {
     private float startDocX, startDocY;
     private float startScreenX, startScreenY;
     private float origLayerX, origLayerY, origLayerW, origLayerH, origRot, origFontSize;
+    private float origStrokeWidth = 0f;
+    private float origShadowBlur = 0f, origShadowOx = 0f, origShadowOy = 0f;
     private float origScaleX = 1f, origScaleY = 1f;
     private float origPanX, origPanY;
     private float startAngleDeg;
@@ -751,6 +753,10 @@ public class EditorCanvasView extends View {
         origScaleY = l.scaleY;
         origRot = l.rotation;
         origFontSize = (l instanceof TextLayer) ? ((TextLayer) l).fontSize : 0f;
+        origStrokeWidth = (l.stroke != null) ? l.stroke.width : 0f;
+        origShadowBlur = (l.shadow != null) ? l.shadow.blur : 0f;
+        origShadowOx = (l.shadow != null) ? l.shadow.offsetX : 0f;
+        origShadowOy = (l.shadow != null) ? l.shadow.offsetY : 0f;
         startAngleDeg = (float) Math.toDegrees(Math.atan2(docY - l.y, docX - l.x));
         startDistFromCenter = Math.max(20f, (float) Math.hypot(docX - l.x, docY - l.y));
         didModifyTransform = false;
@@ -858,14 +864,25 @@ public class EditorCanvasView extends View {
             }
             didModifyTransform = true;
         } else {
-            // Corner resize preserving aspect smoothly
+            // Corner resize preserving aspect + stroke/shadow thickness proportionally
             float curDist = Math.max(24f, (float) Math.hypot(docX - l.x, docY - l.y));
             float ratio = curDist / startDistFromCenter;
-            l.width = Math.max(40f, Math.min(4000f, origLayerW * ratio));
-            l.height = Math.max(32f, Math.min(4000f, origLayerH * ratio));
+            float newW = Math.max(40f, Math.min(4000f, origLayerW * ratio));
+            float newH = Math.max(32f, Math.min(4000f, origLayerH * ratio));
+            float appliedRatio = newW / Math.max(1f, origLayerW);
+            l.width = newW;
+            l.height = newH;
             if (l instanceof TextLayer && origFontSize > 0f) {
                 TextLayer tl = (TextLayer) l;
-                tl.fontSize = Math.max(16f, Math.min(360f, origFontSize * ratio));
+                tl.fontSize = Math.max(16f, Math.min(360f, origFontSize * appliedRatio));
+            }
+            if (l.stroke != null && l.stroke.enabled && origStrokeWidth > 0f) {
+                l.stroke.width = Math.max(1f, Math.min(300f, origStrokeWidth * appliedRatio));
+            }
+            if (l.shadow != null && l.shadow.enabled) {
+                l.shadow.blur = Math.max(0f, Math.min(180f, origShadowBlur * appliedRatio));
+                l.shadow.offsetX = Math.max(-180f, Math.min(180f, origShadowOx * appliedRatio));
+                l.shadow.offsetY = Math.max(-180f, Math.min(180f, origShadowOy * appliedRatio));
             }
             didModifyTransform = true;
         }

@@ -1001,9 +1001,25 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
                 EditorToolActions.openReflection(this, ensureTextLayer()));
 
         // ---- SHAPES STUDIO ----
+        View toolShapeEdit = findViewById(R.id.toolShapeEdit);
+        if (toolShapeEdit != null) {
+            toolShapeEdit.setOnClickListener(v -> {
+                ShapeLayer sl = ensureShapeLayer();
+                if (sl.locked) {
+                    toast("Layer is locked — unlock or Copy to edit");
+                    return;
+                }
+                syncShapePropertiesUi(sl);
+                setShapePropertiesOpen(true);
+            });
+        }
         findViewById(R.id.toolShapePicker).setOnClickListener(v -> openShapePickerDialog());
         findViewById(R.id.toolShapeRadius).setOnClickListener(v -> {
             ShapeLayer sl = ensureShapeLayer();
+            if (sl.locked) {
+                toast("Layer is locked — unlock or Copy to edit");
+                return;
+            }
             syncShapePropertiesUi(sl);
             setShapePropertiesOpen(true);
         });
@@ -1016,7 +1032,6 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
             ColorPickerDialog.show(this, "Shape Fill", sl.fillColor, true, spec -> {
                 beginHistory();
                 sl.fillColor = spec;
-                sl.transparentFill = false;
                 sl.textureId = "";
                 sl.texturePath = "";
                 commitHistory();
@@ -1226,7 +1241,15 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
         findViewById(R.id.btnObjEdit).setOnClickListener(v -> {
             LayerModel l = getSelectedLayer();
             if (l instanceof TextLayer) editTextContent((TextLayer) l);
-            else if (l instanceof ShapeLayer) openShapePickerDialog();
+            else if (l instanceof ShapeLayer) {
+                ShapeLayer sl = (ShapeLayer) l;
+                if (sl.locked) {
+                    toast("Layer is locked — unlock or Copy to edit");
+                } else {
+                    syncShapePropertiesUi(sl);
+                    setShapePropertiesOpen(true);
+                }
+            }
             else if (l instanceof ImageLayer) EditorToolActions.openImageCrop(this, (ImageLayer) l);
             else if (l instanceof DrawingLayer) {
                 canvasView.enterDrawMode((DrawingLayer) l);
@@ -1358,8 +1381,6 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
                 ShapeLayer sl = (ShapeLayer) sel;
                 ColorPickerDialog.show(this, "Shape Fill Color", sl.fillColor, true, spec -> {
                     sl.fillColor = spec;
-                    sl.transparentFill = false;
-                    if (sl.fillOpacity <= 0.01f) sl.fillOpacity = 1f;
                     sl.textureId = "";
                     sl.texturePath = "";
                     syncShapePropertiesUi(sl);
@@ -1394,8 +1415,8 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
                     sl.stroke.enabled = true;
                     if (sl.stroke.width < 1f) {
                         sl.stroke.width = 4f;
-                        seekShapeStrokeWidth.setProgress(4);
                     }
+                    syncShapePropertiesUi(sl);
                     canvasView.invalidate();
                 });
             }
@@ -1446,7 +1467,11 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
         txtFillOpacityValue.setText("Fill: " + fillPct + "%");
 
         int sw = sl.stroke.enabled ? Math.round(sl.stroke.width) : 0;
-        seekShapeStrokeWidth.setProgress(Math.min(40, Math.max(0, sw)));
+        int maxStroke = Math.max(100, sw);
+        if (seekShapeStrokeWidth.getMax() != maxStroke) {
+            seekShapeStrokeWidth.setMax(maxStroke);
+        }
+        seekShapeStrokeWidth.setProgress(Math.max(0, sw));
         txtStrokeWidthValue.setText("Stroke: " + sw + "px");
         styleStrokeStyleChips(sl.stroke.dashStyle);
     }
@@ -1465,7 +1490,8 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
     }
 
     private void stepShapeStrokeWidth(int delta) {
-        int next = Math.max(0, Math.min(40, seekShapeStrokeWidth.getProgress() + delta));
+        int maxStroke = Math.max(100, seekShapeStrokeWidth.getMax());
+        int next = Math.max(0, Math.min(maxStroke, seekShapeStrokeWidth.getProgress() + delta));
         seekShapeStrokeWidth.setProgress(next);
         txtStrokeWidthValue.setText("Stroke: " + next + "px");
         LayerModel sel = getSelectedLayer();
@@ -1505,8 +1531,6 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
                 if (sel instanceof ShapeLayer) {
                     ShapeLayer sl = (ShapeLayer) sel;
                     sl.fillColor = ColorSpec.solid(color);
-                    sl.transparentFill = false;
-                    if (sl.fillOpacity <= 0.01f) sl.fillOpacity = 1f;
                     sl.textureId = "";
                     sl.texturePath = "";
                     syncShapePropertiesUi(sl);
@@ -1956,8 +1980,13 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
     private void duplicateSelectedLayer() {
         LayerModel sel = getSelectedLayer();
         if (sel == null) return;
+        boolean wasLocked = sel.locked;
         beginHistory();
         LayerModel copy = sel.deepCopy();
+        copy.locked = false;
+        if (copy instanceof GroupLayer) {
+            unlockLayersRecursive(((GroupLayer) copy).children);
+        }
         copy.name = sel.name + " Copy";
         copy.x += 28f;
         copy.y += 28f;
@@ -1965,6 +1994,18 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
         canvasView.setSelectedLayerId(copy.id);
         commitHistory();
         redrawCanvasAndSync();
+        if (wasLocked) {
+            toast("Copied & unlocked");
+        }
+    }
+
+    private void unlockLayersRecursive(List<LayerModel> layers) {
+        for (LayerModel l : layers) {
+            l.locked = false;
+            if (l instanceof GroupLayer) {
+                unlockLayersRecursive(((GroupLayer) l).children);
+            }
+        }
     }
 
     private void moveSelectedToEdge(boolean toFront) {

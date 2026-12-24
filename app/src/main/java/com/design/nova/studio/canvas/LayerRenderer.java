@@ -561,20 +561,22 @@ public final class LayerRenderer {
                 canvas.drawPath(path, bp);
             }
 
-            // 4. Primary Wireframe edges (uses fillColor / gradient / texture!)
-            Shader shader = resolveFillShader(sl.fillColor, sl.textureId, sl.texturePath, w, h, -hw, -hh);
-            if (shader != null) wp.setShader(shader);
-            else wp.setColor(sl.fillColor.primaryColor());
-            int baseAlpha = (shader != null) ? 255 : Color.alpha(sl.fillColor.primaryColor());
-            float fillAlpha = Math.max(0.15f, Math.min(1f, sl.fillOpacity));
-            wp.setAlpha(Math.round(baseAlpha * fillAlpha));
-            if (sl.emboss.enabled) {
-                float pad = wireWidth * 1.6f + Math.max(14f, sl.emboss.bevel * 2.2f);
-                RectF sBounds = new RectF(-hw - pad, -hh - pad, hw + pad, hh + pad);
-                renderCanvasOpWith3dEmboss(canvas, sBounds, sl.emboss, exportMode, off ->
-                        off.drawPath(path, wp));
-            } else {
-                canvas.drawPath(path, wp);
+            // 4. Primary Wireframe edges (uses fillColor / gradient / texture, respects 0% opacity!)
+            float fillAlpha = sl.transparentFill ? 0f : Math.max(0f, Math.min(1f, sl.fillOpacity));
+            if (fillAlpha > 0.005f) {
+                Shader shader = resolveFillShader(sl.fillColor, sl.textureId, sl.texturePath, w, h, -hw, -hh);
+                if (shader != null) wp.setShader(shader);
+                else wp.setColor(sl.fillColor.primaryColor());
+                int baseAlpha = (shader != null) ? 255 : Color.alpha(sl.fillColor.primaryColor());
+                wp.setAlpha(Math.round(baseAlpha * fillAlpha));
+                if (sl.emboss.enabled) {
+                    float pad = wireWidth * 1.6f + Math.max(14f, sl.emboss.bevel * 2.2f);
+                    RectF sBounds = new RectF(-hw - pad, -hh - pad, hw + pad, hh + pad);
+                    renderCanvasOpWith3dEmboss(canvas, sBounds, sl.emboss, exportMode, off ->
+                            off.drawPath(path, wp));
+                } else {
+                    canvas.drawPath(path, wp);
+                }
             }
             return;
         }
