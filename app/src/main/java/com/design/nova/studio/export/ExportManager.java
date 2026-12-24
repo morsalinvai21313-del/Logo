@@ -213,8 +213,15 @@ public final class ExportManager {
                 intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 Intent chooser = Intent.createChooser(intent, "Share Design");
                 MAIN.post(() -> {
-                    context.startActivity(chooser);
-                    callback.onSuccess(shareUri, "Ready to share");
+                    try {
+                        if (!(context instanceof android.app.Activity)) {
+                            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        }
+                        context.startActivity(chooser);
+                        callback.onSuccess(shareUri, "Ready to share");
+                    } catch (Throwable launchErr) {
+                        callback.onError("No app available to share this file.");
+                    }
                 });
             } catch (Throwable t) {
                 MAIN.post(() -> callback.onError("Share failed: " + t.getMessage()));

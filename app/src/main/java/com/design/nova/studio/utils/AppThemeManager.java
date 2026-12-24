@@ -1,5 +1,6 @@
 package com.design.nova.studio.utils;
 
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Color;
@@ -12,6 +13,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -19,8 +21,8 @@ import androidx.annotation.NonNull;
 import com.design.nova.studio.R;
 
 /**
- * Manages light, airy white-tinted pastel studio themes (Classic, Soft Cyan, Soft Pink, Rose, Mint).
- * Every theme stays predominantly bright white without harsh dark chrome.
+ * Manages 14 light, airy white-tinted pastel studio themes with matched radial canvas backdrops.
+ * Every theme stays predominantly bright, clean, and comfortable for extended graphic design work.
  */
 public final class AppThemeManager {
 
@@ -65,7 +67,34 @@ public final class AppThemeManager {
                     0xFFE7BCB5, 0xFF9A6857),
             new StudioTheme("mint", "Fresh Mint",
                     0xFFF7FFFC, 0xFFEAF7F2, 0xFF0D9488, 0xFFD8F6F0, 0xFFCFECE5,
-                    0xFFC4DFD2, 0xFF567D6C)
+                    0xFFC4DFD2, 0xFF567D6C),
+            new StudioTheme("lavender", "Lavender Dream",
+                    0xFFFBFAFF, 0xFFF2EEFC, 0xFF7C3AED, 0xFFECE5FF, 0xFFE4DBF7,
+                    0xFFDAD0F4, 0xFF705D9E),
+            new StudioTheme("peach", "Peach Blossom",
+                    0xFFFFFAF7, 0xFFFCF0E8, 0xFFEA580C, 0xFFFFE8DA, 0xFFF6DFCF,
+                    0xFFF2D2BC, 0xFFA16F4F),
+            new StudioTheme("amber", "Amber Cream",
+                    0xFFFFFDF6, 0xFFFAF3E3, 0xFFD97706, 0xFFFEF0D1, 0xFFF3E5C3,
+                    0xFFEEE0BB, 0xFF9A7B40),
+            new StudioTheme("sky", "Sky Breeze",
+                    0xFFF7FBFF, 0xFFEAF3FC, 0xFF0284C7, 0xFFDDF0FD, 0xFFD2E6F7,
+                    0xFFC4DDF2, 0xFF4F7B9E),
+            new StudioTheme("emerald", "Emerald Mist",
+                    0xFFF6FEFA, 0xFFE8F7EF, 0xFF059669, 0xFFD5F5E7, 0xFFCAEBD9,
+                    0xFFBEE3CE, 0xFF4D8063),
+            new StudioTheme("indigo", "Royal Indigo",
+                    0xFFF8F9FF, 0xFFECEFFD, 0xFF4F46E5, 0xFFE4E6FE, 0xFFDADDF6,
+                    0xFFCDD2F3, 0xFF5B619C),
+            new StudioTheme("slate", "Slate Frost",
+                    0xFFF9FAFB, 0xFFEEF1F4, 0xFF334155, 0xFFE3E8EE, 0xFFD8DEE6,
+                    0xFFD0D7E0, 0xFF64748B),
+            new StudioTheme("coral", "Coral Sunset",
+                    0xFFFFF8F7, 0xFFFCEEEB, 0xFFE05246, 0xFFFFE4DF, 0xFFF5D8D3,
+                    0xFFF0C9C2, 0xFF9F5E54),
+            new StudioTheme("berry", "Berry Milk",
+                    0xFFFDF8FC, 0xFFF7ECF5, 0xFFA21CAF, 0xFFF5E0F8, 0xFFECD5EF,
+                    0xFFE4C6E8, 0xFF885691)
     };
 
     private static final String PREF_KEY = "lumina_theme_id";
@@ -103,6 +132,8 @@ public final class AppThemeManager {
     }
 
     public static void showThemeDialog(@NonNull Context ctx, @NonNull ThemeCallback callback) {
+        if (ctx instanceof Activity && ((Activity) ctx).isFinishing()) return;
+
         Dialog d = new Dialog(ctx);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         StudioTheme current = getCurrent(ctx);
@@ -113,22 +144,48 @@ public final class AppThemeManager {
         root.setBackgroundResource(R.drawable.bg_card_rounded);
         root.setPadding(pad, pad, pad, pad);
 
+        LinearLayout header = new LinearLayout(ctx);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+
         TextView title = new TextView(ctx);
         title.setText("Studio Theme");
         title.setTextSize(17);
         title.setTypeface(null, Typeface.BOLD);
         title.setTextColor(0xFF181C24);
-        root.addView(title);
+        header.addView(title, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView countBadge = new TextView(ctx);
+        countBadge.setText(THEMES.length + " themes");
+        countBadge.setTextSize(11);
+        countBadge.setTypeface(null, Typeface.BOLD);
+        countBadge.setTextColor(current.accent);
+        countBadge.setBackground(createRoundedPill(current.accentSoft, current.divider, dp(ctx, 10), 0));
+        countBadge.setPadding(dp(ctx, 9), dp(ctx, 4), dp(ctx, 9), dp(ctx, 4));
+        header.addView(countBadge);
+        root.addView(header);
 
         TextView sub = new TextView(ctx);
-        sub.setText("Soft white pastel themes for your workspace");
+        sub.setText("Choose a pastel workspace & matching canvas tone");
         sub.setTextSize(12);
         sub.setTextColor(0xFF64748B);
         LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        subLp.topMargin = dp(ctx, 2);
+        subLp.topMargin = dp(ctx, 3);
         subLp.bottomMargin = dp(ctx, 12);
         root.addView(sub, subLp);
+
+        ScrollView scroll = new ScrollView(ctx);
+        scroll.setVerticalScrollBarEnabled(true);
+        LinearLayout list = new LinearLayout(ctx);
+        list.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(list);
+
+        int maxScrollH = Math.min(dp(ctx, 390),
+                Math.round(ctx.getResources().getDisplayMetrics().heightPixels * 0.56f));
+        root.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, maxScrollH));
 
         for (StudioTheme theme : THEMES) {
             boolean active = theme.id.equals(current.id);
@@ -142,22 +199,24 @@ public final class AppThemeManager {
                     dp(ctx, 12),
                     dp(ctx, active ? 2 : 1)));
 
-            // Two-circle soft pastel preview swatch
-            View swatchMain = new View(ctx);
-            GradientDrawable gd1 = new GradientDrawable();
-            gd1.setShape(GradientDrawable.OVAL);
-            gd1.setColor(theme.surfaceWorkspace);
-            gd1.setStroke(dp(ctx, 2), theme.accent);
-            swatchMain.setBackground(gd1);
-            row.addView(swatchMain, new LinearLayout.LayoutParams(dp(ctx, 30), dp(ctx, 30)));
+            // Triple swatch preview: workspace + radial canvas + accent dot
+            View swatchCanvas = new View(ctx);
+            GradientDrawable gdCanvas = new GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    new int[]{theme.canvasBgCenter, theme.canvasBgEdge});
+            gdCanvas.setShape(GradientDrawable.OVAL);
+            gdCanvas.setStroke(dp(ctx, 2), Color.WHITE);
+            swatchCanvas.setBackground(gdCanvas);
+            row.addView(swatchCanvas, new LinearLayout.LayoutParams(dp(ctx, 30), dp(ctx, 30)));
 
             View swatchDot = new View(ctx);
             GradientDrawable gd2 = new GradientDrawable();
             gd2.setShape(GradientDrawable.OVAL);
             gd2.setColor(theme.accent);
+            gd2.setStroke(dp(ctx, 1), Color.WHITE);
             swatchDot.setBackground(gd2);
-            LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(ctx, 14), dp(ctx, 14));
-            dotLp.leftMargin = dp(ctx, -8);
+            LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(ctx, 15), dp(ctx, 15));
+            dotLp.leftMargin = dp(ctx, -9);
             row.addView(swatchDot, dotLp);
 
             TextView name = new TextView(ctx);
@@ -189,18 +248,35 @@ public final class AppThemeManager {
                 d.dismiss();
                 callback.onThemeSelected(theme);
             });
-            root.addView(row);
+            list.addView(row);
         }
+
+        TextView closeBtn = new TextView(ctx);
+        closeBtn.setText(R.string.action_cancel);
+        closeBtn.setGravity(Gravity.CENTER);
+        closeBtn.setTextSize(13);
+        closeBtn.setTypeface(null, Typeface.BOLD);
+        closeBtn.setTextColor(0xFF475569);
+        closeBtn.setBackground(createRoundedPill(current.surfaceWorkspace, current.divider, dp(ctx, 22), dp(ctx, 1)));
+        LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 44));
+        closeLp.topMargin = dp(ctx, 12);
+        closeBtn.setLayoutParams(closeLp);
+        closeBtn.setOnClickListener(v -> d.dismiss());
+        root.addView(closeBtn);
 
         d.setContentView(root);
         Window w = d.getWindow();
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             int tw = Math.min(dp(ctx, 390),
-                    Math.round(ctx.getResources().getDisplayMetrics().widthPixels * 0.88f));
+                    Math.round(ctx.getResources().getDisplayMetrics().widthPixels * 0.90f));
             w.setLayout(tw, WindowManager.LayoutParams.WRAP_CONTENT);
         }
-        d.show();
+        try {
+            d.show();
+        } catch (WindowManager.BadTokenException ignored) {
+        }
     }
 
     private static int dp(Context ctx, int v) {

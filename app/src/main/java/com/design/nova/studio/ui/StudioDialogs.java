@@ -282,10 +282,71 @@ public final class StudioDialogs {
     }
 
     public static void showAboutDialog(@NonNull Context context) {
+        if (context instanceof android.app.Activity && ((android.app.Activity) context).isFinishing()) {
+            return;
+        }
         Dialog dialog = createRoundedDialog(context, R.layout.dialog_about);
-        dialog.findViewById(R.id.btnAboutClose).setOnClickListener(v -> dialog.dismiss());
-        dialog.show();
-        sizeDialogWidth(dialog, context, 0.88f);
+        com.design.nova.studio.utils.AppThemeManager.StudioTheme theme =
+                com.design.nova.studio.utils.AppThemeManager.getCurrent(context);
+        float d = context.getResources().getDisplayMetrics().density;
+
+        TextView versionBadge = dialog.findViewById(R.id.txtAboutVersion);
+        if (versionBadge != null) {
+            versionBadge.setTextColor(theme.accent);
+            versionBadge.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
+                    theme.accentSoft, theme.divider, Math.round(14 * d), 0));
+        }
+
+        View btnTelegram = dialog.findViewById(R.id.btnAboutTelegram);
+        if (btnTelegram != null) {
+            btnTelegram.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
+                    0xFFF0F9FF, 0xFFBAE6FD, Math.round(14 * d), Math.round(1 * d)));
+            if (btnTelegram instanceof android.view.ViewGroup && ((android.view.ViewGroup) btnTelegram).getChildCount() > 0) {
+                View iconBox = ((android.view.ViewGroup) btnTelegram).getChildAt(0);
+                iconBox.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
+                        0xFF0284C7, 0xFF0284C7, Math.round(12 * d), 0));
+            }
+            btnTelegram.setOnClickListener(v -> openExternalUrl(context,
+                    context.getString(R.string.about_telegram_url)));
+        }
+
+        View btnYoutube = dialog.findViewById(R.id.btnAboutYoutube);
+        if (btnYoutube != null) {
+            btnYoutube.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
+                    0xFFFEF2F2, 0xFFFECACA, Math.round(14 * d), Math.round(1 * d)));
+            if (btnYoutube instanceof android.view.ViewGroup && ((android.view.ViewGroup) btnYoutube).getChildCount() > 0) {
+                View iconBox = ((android.view.ViewGroup) btnYoutube).getChildAt(0);
+                iconBox.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
+                        0xFFDC2626, 0xFFDC2626, Math.round(12 * d), 0));
+            }
+            btnYoutube.setOnClickListener(v -> openExternalUrl(context,
+                    context.getString(R.string.about_youtube_url)));
+        }
+
+        View closeBtn = dialog.findViewById(R.id.btnAboutClose);
+        if (closeBtn != null) {
+            closeBtn.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
+                    theme.accent, theme.accent, Math.round(24 * d), 0));
+            closeBtn.setOnClickListener(v -> dialog.dismiss());
+        }
+
+        try {
+            dialog.show();
+            sizeDialogWidth(dialog, context, 0.90f);
+        } catch (WindowManager.BadTokenException ignored) {
+        }
+    }
+
+    private static void openExternalUrl(@NonNull Context context, @NonNull String url) {
+        try {
+            android.content.Intent intent = new android.content.Intent(
+                    android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url));
+            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+        } catch (Exception e) {
+            android.widget.Toast.makeText(context,
+                    "Unable to open link: " + url, android.widget.Toast.LENGTH_SHORT).show();
+        }
     }
 
     private static void bindPresetChip(

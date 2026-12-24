@@ -1166,38 +1166,59 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
         }
         beginHistory();
         project.isThemeDefaultBg = false;
+        int newW = 1080;
+        int newH = 1080;
         switch (idx) {
-            case 0: // Theme-matched default clean canvas
+            case 0: // Blank — keeps default 1080×1080 size
+                newW = 1080;
+                newH = 1080;
                 project.backgroundType = ProjectModel.BG_GRADIENT;
                 project.bgColor = ColorSpec.radial(currentTheme.canvasBgCenter, currentTheme.canvasBgEdge);
                 project.isThemeDefaultBg = true;
                 break;
-            case 1: // Default Sage gradient
+            case 1: // Default Sage — Portrait 4:5
+                newW = 1080;
+                newH = 1350;
                 project.backgroundType = ProjectModel.BG_GRADIENT;
                 project.bgColor = ColorSpec.radial(0xFFA7B89A, 0xFF667C5B);
                 break;
-            case 2: // Minimal sand
+            case 2: // Minimal / Clean — Landscape 16:9
+                newW = 1280;
+                newH = 720;
                 project.backgroundType = ProjectModel.BG_SOLID;
                 project.bgColor = ColorSpec.solid(0xFFF1ECE3);
                 break;
-            case 3: // Editorial dark
+            case 3: // Editorial / THIN — Very Tall Story 9:16
+                newW = 1080;
+                newH = 1920;
                 project.backgroundType = ProjectModel.BG_GRADIENT;
                 project.bgColor = ColorSpec.linear(0xFF1E2430, 0xFF0F172A, 135f);
                 break;
-            case 4: // Cobalt
+            case 4: // Monochrome / BOLD — Short Wide Banner 3:1
+                newW = 1500;
+                newH = 500;
                 project.backgroundType = ProjectModel.BG_GRADIENT;
                 project.bgColor = ColorSpec.linear(0xFF1A2854, 0xFF2F5AF6, 45f);
                 break;
-            case 5: // Poster Crimson
+            case 5: // Poster Crimson — Tall Vertical A4
+                newW = 1414;
+                newH = 2000;
                 project.backgroundType = ProjectModel.BG_GRADIENT;
                 project.bgColor = ColorSpec.linear(0xFF8F1D2C, 0xFF3F0D15, 135f);
                 break;
-            case 6: // Social Rose Mist
+            case 6: // Social Rose Mist — Short Wide Cover
+                newW = 1640;
+                newH = 624;
                 project.backgroundType = ProjectModel.BG_GRADIENT;
                 project.bgColor = ColorSpec.linear(0xFFFCE7F3, 0xFFE0E7FF, 120f);
                 break;
         }
+        project.canvasWidth = newW;
+        project.canvasHeight = newH;
         commitHistory();
+        txtCanvasDimensions.setText(newW + " × " + newH + " px");
+        fitCanvasToViewport();
+        canvasView.resetZoomAndPan();
         redrawCanvasAndSync();
     }
 
@@ -1667,53 +1688,76 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
     @Nullable
     private ImageLayer mergeLayersListAndReturn(List<LayerModel> targets) {
         if (targets.isEmpty()) return null;
-        // Render selected layers inside document bounds, then trim outer transparent padding for a tight box
-        int docW = project.canvasWidth;
-        int docH = project.canvasHeight;
-        Bitmap fullBmp = Bitmap.createBitmap(docW, docH, Bitmap.Config.ARGB_8888);
-        Canvas c = new Canvas(fullBmp);
-        for (LayerModel l : targets) {
-            LayerRenderer.drawLayer(this, l, c);
-        }
+        // Render selected layers inside safe capped document bounds to prevent OOM on large canvases
+        int docW = Math.max(1, project.canvasWidth);
+        int docH = Math.max(1, project.canvasHeight);
+        float maxSide = 2048f;
+        float scale = Math.min(1f, maxSide / Math.max(docW, docH));
+        int bufW = Math.max(1, Math.round(docW * scale));
+        int bufH = Math.max(1, Math.round(docH * scale));
 
-        int[] pixels = new int[docW * docH];
-        fullBmp.getPixels(pixels, 0, docW, 0, 0, docW, docH);
-        int minX = docW, minY = docH, maxX = -1, maxY = -1;
-        for (int y = 0; y < docH; y++) {
-            int row = y * docW;
-            for (int x = 0; x < docW; x++) {
-                if ((pixels[row + x] >>> 24) > 2) {
-                    if (x < minX) minX = x;
-                    if (x > maxX) maxX = x;
-                    if (y < minY) minY = y;
-                    if (y > maxY) maxY = y;
-                }
-            }
-        }
-
-        Bitmap finalBmp = fullBmp;
+        Bitmap fullBmp = null;
+        Bitmap finalBmp = null;
         float cx = docW * 0.5f;
         float cy = docH * 0.5f;
         float layerW = docW;
         float layerH = docH;
-        if (maxX >= minX && maxY >= minY) {
-            int pad = 4;
-            minX = Math.max(0, minX - pad);
-            minY = Math.max(0, minY - pad);
-            maxX = Math.min(docW - 1, maxX + pad);
-            maxY = Math.min(docH - 1, maxY + pad);
-            int cropW = Math.max(1, maxX - minX + 1);
-            int cropH = Math.max(1, maxY - minY + 1);
-            finalBmp = Bitmap.createBitmap(fullBmp, minX, minY, cropW, cropH);
-            cx = minX + cropW * 0.5f;
-            cy = minY + cropH * 0.5f;
-            layerW = cropW;
-            layerH = cropH;
-        }
+        String savedPath;
+        try {
+            fullBmp = Bitmap.createBitmap(bufW, bufH, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(fullBmp);
+            if (scale < 0.999f) {
+                c.scale(bufW / (float) docW, bufH / (float) docH);
+            }
+            for (LayerModel l : targets) {
+                LayerRenderer.drawLayer(this, l, c);
+            }
 
-        String savedPath = AssetUtils.saveBitmapToInternal(this, finalBmp, "images", "merged");
-        if (finalBmp != fullBmp) finalBmp.recycle();
-        fullBmp.recycle();
+            int[] pixels = new int[bufW * bufH];
+            fullBmp.getPixels(pixels, 0, bufW, 0, 0, bufW, bufH);
+            int minX = bufW, minY = bufH, maxX = -1, maxY = -1;
+            for (int y = 0; y < bufH; y++) {
+                int row = y * bufW;
+                for (int x = 0; x < bufW; x++) {
+                    if ((pixels[row + x] >>> 24) > 2) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+
+            finalBmp = fullBmp;
+            if (maxX >= minX && maxY >= minY) {
+                int pad = 4;
+                minX = Math.max(0, minX - pad);
+                minY = Math.max(0, minY - pad);
+                maxX = Math.min(bufW - 1, maxX + pad);
+                maxY = Math.min(bufH - 1, maxY + pad);
+                int cropW = Math.max(1, maxX - minX + 1);
+                int cropH = Math.max(1, maxY - minY + 1);
+                finalBmp = Bitmap.createBitmap(fullBmp, minX, minY, cropW, cropH);
+                float invX = docW / (float) bufW;
+                float invY = docH / (float) bufH;
+                cx = (minX + cropW * 0.5f) * invX;
+                cy = (minY + cropH * 0.5f) * invY;
+                layerW = cropW * invX;
+                layerH = cropH * invY;
+            }
+
+            savedPath = AssetUtils.saveBitmapToInternal(this, finalBmp, "images", "merged");
+        } catch (OutOfMemoryError oom) {
+            toast("Not enough memory to merge these layers");
+            return null;
+        } finally {
+            if (finalBmp != null && finalBmp != fullBmp && !finalBmp.isRecycled()) {
+                finalBmp.recycle();
+            }
+            if (fullBmp != null && !fullBmp.isRecycled()) {
+                fullBmp.recycle();
+            }
+        }
         if (savedPath == null) {
             toast("Could not merge layers");
             return null;

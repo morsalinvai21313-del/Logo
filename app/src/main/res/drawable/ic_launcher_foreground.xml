@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/designova_app_icon_1798019623841"
+        android:drawable="@drawable/ic_designova_logo"
         android:gravity="center" />
 </layer-list>

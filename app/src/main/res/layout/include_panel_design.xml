@@ -38,7 +38,7 @@
             android:layout_marginEnd="10dp"
             android:background="@color/divider_hairline" />
 
-        <!-- Preset Card: Blank (Selected Default) -->
+        <!-- Preset Card: Blank (Selected Default — unchanged 1:1 size) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/presetBlank"
             android:layout_width="72dp"
@@ -63,150 +63,242 @@
                 android:textStyle="bold" />
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Preset Card: Default -->
+        <!-- Preset Card: Default (Portrait 4:5 — 1080×1350) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/presetDefault"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
+            android:layout_width="58dp"
+            android:layout_height="76dp"
             android:layout_marginEnd="10dp"
             android:clickable="true"
             android:focusable="true"
             app:cardBackgroundColor="@color/preset_sage"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="11dp"
             app:cardElevation="0dp"
             app:strokeColor="@color/divider_hairline"
             app:strokeWidth="1dp">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:text="@string/preset_default"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:text="@string/preset_default"
+                    android:textColor="@color/text_primary"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="4:5"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="8.5sp" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Preset Card: Minimal -->
+        <!-- Preset Card: Minimal / Clean (Landscape 16:9 — 1280×720) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/presetMinimal"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
+            android:layout_width="96dp"
+            android:layout_height="54dp"
             android:layout_marginEnd="10dp"
             android:clickable="true"
             android:focusable="true"
             app:cardBackgroundColor="@color/preset_sand"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="11dp"
             app:cardElevation="0dp"
             app:strokeColor="@color/divider_hairline"
             app:strokeWidth="1dp">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:text="@string/preset_sample_clean"
-                android:textColor="@color/swatch_ink"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:text="@string/preset_sample_clean"
+                    android:textColor="@color/swatch_ink"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="16:9"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="8.5sp" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Preset Card: Midnight / Editorial -->
+        <!-- Preset Card: Editorial / THIN (Very Tall Story 9:16 — 1080×1920) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/presetEditorial"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
+            android:layout_width="46dp"
+            android:layout_height="82dp"
             android:layout_marginEnd="10dp"
             android:clickable="true"
             android:focusable="true"
             app:cardBackgroundColor="@color/preset_midnight"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:letterSpacing="0.12"
-                android:text="@string/preset_sample_thin"
-                android:textColor="@color/white"
-                android:textSize="12sp" />
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Preset Card: Monochrome -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/presetMono"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:layout_marginEnd="10dp"
-            android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="@color/preset_cobalt_dark"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:text="@string/preset_sample_bold"
-                android:textColor="@color/white"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Preset Card: Poster -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/presetPoster"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:layout_marginEnd="10dp"
-            android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="@color/preset_crimson"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:text="@string/preset_poster"
-                android:textColor="@color/white"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Preset Card: Social -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/presetSocial"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="@color/preset_rose_mist"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="10dp"
             app:cardElevation="0dp"
             app:strokeColor="@color/divider_hairline"
             app:strokeWidth="1dp">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:text="@string/preset_social"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:letterSpacing="0.06"
+                    android:text="@string/preset_sample_thin"
+                    android:textColor="@color/white"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:alpha="0.72"
+                    android:text="9:16"
+                    android:textColor="@color/white"
+                    android:textSize="8sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Preset Card: Monochrome / BOLD (Short Wide Banner 3:1 — 1500×500) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/presetMono"
+            android:layout_width="112dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="10dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/preset_cobalt_dark"
+            app:cardCornerRadius="10dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/divider_hairline"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:text="@string/preset_sample_bold"
+                    android:textColor="@color/white"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:alpha="0.75"
+                    android:text="3:1"
+                    android:textColor="@color/white"
+                    android:textSize="9sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Preset Card: Poster (Tall Vertical A4 — 1414×2000) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/presetPoster"
+            android:layout_width="56dp"
+            android:layout_height="80dp"
+            android:layout_marginEnd="10dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/preset_crimson"
+            app:cardCornerRadius="10dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/divider_hairline"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:text="@string/preset_poster"
+                    android:textColor="@color/white"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:alpha="0.75"
+                    android:text="A4"
+                    android:textColor="@color/white"
+                    android:textSize="8.5sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Preset Card: Social (Short Wide Cover — 1640×624) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/presetSocial"
+            android:layout_width="104dp"
+            android:layout_height="44dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/preset_rose_mist"
+            app:cardCornerRadius="10dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/divider_hairline"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:text="@string/preset_social"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:text="Cover"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="8.5sp" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>

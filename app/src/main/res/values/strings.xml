@@ -210,7 +210,14 @@
 
     <!-- About Dialog -->
     <string name="about_version">Version 2.0 • Designova Studio Editor</string>
-    <string name="about_description">A minimalist, full-featured Android photo and graphic design editor crafted in Java and native XML. Supports layers, merge, Bangla &amp; custom fonts, curved text, gradients, textures, 41 vector &amp; 3D wireframe shapes, drawing, filters, crop, masks, interactive eyedropper background removal, strong 3D emboss, .dsn projects, autosave, and transparent PNG/JPEG/PDF export.</string>
+    <string name="about_description">A modern, fast Android photo &amp; graphic design studio. Features layers, merge, bundled English, Bangla, Arabic &amp; Hindi fonts, curved text, gradients, 41 vector &amp; 3D wireframe shapes, strong 3D emboss, eyedropper BG removal, 14 pastel themes, .dsn projects, autosave, and PNG/JPEG/PDF export.</string>
+    <string name="about_official_channels">OFFICIAL CHANNELS</string>
+    <string name="about_telegram_title">Official Telegram</string>
+    <string name="about_telegram_handle">@anonymous_modder_king</string>
+    <string name="about_telegram_url">https://t.me/anonymous_modder_king</string>
+    <string name="about_youtube_title">Official YouTube</string>
+    <string name="about_youtube_handle">@moddre_apk</string>
+    <string name="about_youtube_url">https://www.youtube.com/@moddre_apk</string>
 
     <!-- Splash Screen -->
     <string name="splash_tagline">Photo &amp; Graphic Studio</string>
