@@ -2089,6 +2089,29 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
     private void openStickerPicker() {
         StudioFeatureDialogs.showStickerDialog(this, new StudioFeatureDialogs.StickerCallback() {
             @Override
+            public void onStickerFileSelected(String filePath, String label) {
+                android.graphics.BitmapFactory.Options bounds = new android.graphics.BitmapFactory.Options();
+                bounds.inJustDecodeBounds = true;
+                android.graphics.BitmapFactory.decodeFile(filePath, bounds);
+                float maxSide = Math.max(280f, Math.min(project.canvasWidth, project.canvasHeight) * 0.36f);
+                float bw = Math.max(1f, bounds.outWidth > 0 ? bounds.outWidth : maxSide);
+                float bh = Math.max(1f, bounds.outHeight > 0 ? bounds.outHeight : maxSide);
+                float scale = maxSide / Math.max(bw, bh);
+                float lw = Math.max(48f, bw * scale);
+                float lh = Math.max(48f, bh * scale);
+
+                beginHistory();
+                ImageLayer st = new ImageLayer(filePath, label, lw, lh);
+                st.isSticker = true;
+                st.x = project.canvasWidth * 0.5f;
+                st.y = project.canvasHeight * 0.5f;
+                project.layers.add(st);
+                canvasView.setSelectedLayerId(st.id);
+                commitHistory();
+                redrawCanvasAndSync();
+            }
+
+            @Override
             public void onEmojiSelected(String emoji, String label) {
                 beginHistory();
                 float s = Math.max(280f, Math.min(project.canvasWidth, project.canvasHeight) * 0.36f);

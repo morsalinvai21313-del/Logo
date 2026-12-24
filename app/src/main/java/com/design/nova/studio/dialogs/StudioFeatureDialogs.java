@@ -57,6 +57,7 @@ public final class StudioFeatureDialogs {
         void onClear();
     }
     public interface StickerCallback {
+        void onStickerFileSelected(String filePath, String label);
         void onEmojiSelected(String emoji, String label);
         void onRequestCustomSticker();
     }
@@ -728,48 +729,265 @@ public final class StudioFeatureDialogs {
     public static void showStickerDialog(@NonNull Context ctx, @NonNull StickerCallback cb) {
         Dialog d = baseDialog(ctx);
         LinearLayout root = whiteCard(ctx);
-        root.addView(dialogTitle(ctx, "Stickers Studio"));
+        com.design.nova.studio.utils.AppThemeManager.StudioTheme theme =
+                com.design.nova.studio.utils.AppThemeManager.getCurrent(ctx);
 
+        // Header row with title + pack count badge
+        LinearLayout hdr = new LinearLayout(ctx);
+        hdr.setOrientation(LinearLayout.HORIZONTAL);
+        hdr.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = dialogTitle(ctx, "Stickers Studio");
+        hdr.addView(title, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView badgeCount = new TextView(ctx);
+        badgeCount.setText("Loading...");
+        badgeCount.setTextSize(10.5f);
+        badgeCount.setTypeface(null, Typeface.BOLD);
+        badgeCount.setTextColor(theme.accent);
+        badgeCount.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
+                theme.accentSoft, theme.divider, dp(ctx, 10), 0));
+        badgeCount.setPadding(dp(ctx, 9), dp(ctx, 4), dp(ctx, 9), dp(ctx, 4));
+        hdr.addView(badgeCount);
+        root.addView(hdr);
+
+        // Import custom PNG sticker button
         TextView btnImport = pillBtn(ctx, "+ Import PNG Sticker", false);
-        btnImport.setBackgroundResource(R.drawable.bg_pill_accent_soft);
-        btnImport.setTextColor(ContextCompat.getColor(ctx, R.color.accent_primary));
+        btnImport.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
+                theme.accentSoft, theme.accent, dp(ctx, 12), dp(ctx, 1)));
+        btnImport.setTextColor(theme.accent);
         LinearLayout.LayoutParams impLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 42));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 40));
         impLp.topMargin = dp(ctx, 10);
-        impLp.bottomMargin = dp(ctx, 8);
         btnImport.setOnClickListener(v -> { d.dismiss(); cb.onRequestCustomSticker(); });
         root.addView(btnImport, impLp);
 
-        String[] stickers = {
+        // Tabs: STICKERS (ZIP) / EMOJIS
+        LinearLayout tabRow = new LinearLayout(ctx);
+        tabRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams tabLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tabLp.topMargin = dp(ctx, 10);
+        tabRow.setLayoutParams(tabLp);
+        TextView tabStickers = pillBtn(ctx, "STICKERS", true);
+        TextView tabEmojis = pillBtn(ctx, "EMOJIS", false);
+        LinearLayout.LayoutParams tl1 = new LinearLayout.LayoutParams(0, dp(ctx, 36), 1f);
+        tl1.rightMargin = dp(ctx, 6);
+        tabRow.addView(tabStickers, tl1);
+        tabRow.addView(tabEmojis, new LinearLayout.LayoutParams(0, dp(ctx, 36), 1f));
+        root.addView(tabRow);
+
+        // Dynamic category chips row (auto-built from folders inside stickers.zip)
+        android.widget.HorizontalScrollView chipScroll = new android.widget.HorizontalScrollView(ctx);
+        chipScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout.LayoutParams csLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        csLp.topMargin = dp(ctx, 8);
+        chipScroll.setLayoutParams(csLp);
+        LinearLayout chipRow = new LinearLayout(ctx);
+        chipRow.setOrientation(LinearLayout.HORIZONTAL);
+        chipScroll.addView(chipRow);
+        root.addView(chipScroll);
+
+        // Scrollable content area
+        ScrollView scroll = new ScrollView(ctx);
+        LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 276));
+        sLp.topMargin = dp(ctx, 8);
+        GridLayout grid = new GridLayout(ctx);
+        grid.setColumnCount(4);
+        scroll.addView(grid);
+        root.addView(scroll, sLp);
+
+        TextView emptyMsg = new TextView(ctx);
+        emptyMsg.setGravity(Gravity.CENTER);
+        emptyMsg.setTextSize(12.5f);
+        emptyMsg.setTextColor(ContextCompat.getColor(ctx, R.color.text_tertiary));
+        emptyMsg.setPadding(dp(ctx, 16), dp(ctx, 28), dp(ctx, 16), dp(ctx, 28));
+        emptyMsg.setVisibility(View.GONE);
+        root.addView(emptyMsg);
+
+        final int[] activeTab = {0}; // 0 = ZIP stickers, 1 = Emojis
+        final String[] activeCat = {"All"};
+        final List<com.design.nova.studio.utils.StickerPackManager.StickerItem> loadedItems =
+                new java.util.ArrayList<>();
+        final List<String> loadedCats = new java.util.ArrayList<>();
+        final boolean[] isLoading = {true};
+        final android.os.Handler uiHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+        final int[] renderToken = {0};
+
+        String[] emojis = {
                 "✨", "🔥", "⭐", "❤️", "👑", "🎉",
                 "🚀", "💎", "🎯", "⚡", "🌙", "☀️",
                 "🎨", "📸", "🎬", "🎵", "🏆", "💯",
                 "✅", "📌", "💡", "🦋", "🌸", "🍀"
         };
-        ScrollView scroll = new ScrollView(ctx);
-        GridLayout grid = new GridLayout(ctx);
-        grid.setColumnCount(4);
-        for (String emo : stickers) {
-            TextView tv = new TextView(ctx);
-            tv.setText(emo);
-            tv.setTextSize(28);
-            tv.setGravity(Gravity.CENTER);
-            tv.setBackgroundResource(R.drawable.bg_shape_cell);
-            GridLayout.LayoutParams glp = new GridLayout.LayoutParams();
-            glp.width = 0;
-            glp.height = dp(ctx, 58);
-            glp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
-            glp.setMargins(dp(ctx, 4), dp(ctx, 4), dp(ctx, 4), dp(ctx, 4));
-            tv.setLayoutParams(glp);
-            tv.setOnClickListener(v -> {
-                d.dismiss();
-                cb.onEmojiSelected(emo, "Sticker " + emo);
-            });
-            grid.addView(tv);
+
+        Runnable[] renderHolder = new Runnable[1];
+        renderHolder[0] = () -> {
+            renderToken[0]++;
+            final int myToken = renderToken[0];
+
+            // Style tabs
+            tabStickers.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
+                    activeTab[0] == 0 ? theme.accentSoft : theme.surfaceWorkspace,
+                    activeTab[0] == 0 ? theme.accent : theme.divider,
+                    dp(ctx, 18), dp(ctx, activeTab[0] == 0 ? 1 : 0)));
+            tabStickers.setTextColor(activeTab[0] == 0 ? theme.accent : 0xFF64748B);
+            tabEmojis.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
+                    activeTab[0] == 1 ? theme.accentSoft : theme.surfaceWorkspace,
+                    activeTab[0] == 1 ? theme.accent : theme.divider,
+                    dp(ctx, 18), dp(ctx, activeTab[0] == 1 ? 1 : 0)));
+            tabEmojis.setTextColor(activeTab[0] == 1 ? theme.accent : 0xFF64748B);
+
+            grid.removeAllViews();
+            chipRow.removeAllViews();
+            emptyMsg.setVisibility(View.GONE);
+            scroll.setVisibility(View.VISIBLE);
+
+            if (activeTab[0] == 1) {
+                chipScroll.setVisibility(View.GONE);
+                badgeCount.setText(emojis.length + " emojis");
+                for (String emo : emojis) {
+                    TextView tv = new TextView(ctx);
+                    tv.setText(emo);
+                    tv.setTextSize(28);
+                    tv.setGravity(Gravity.CENTER);
+                    tv.setBackgroundResource(R.drawable.bg_shape_cell);
+                    GridLayout.LayoutParams glp = new GridLayout.LayoutParams();
+                    glp.width = 0;
+                    glp.height = dp(ctx, 60);
+                    glp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+                    glp.setMargins(dp(ctx, 4), dp(ctx, 4), dp(ctx, 4), dp(ctx, 4));
+                    tv.setLayoutParams(glp);
+                    tv.setOnClickListener(v -> {
+                        d.dismiss();
+                        cb.onEmojiSelected(emo, "Sticker " + emo);
+                    });
+                    grid.addView(tv);
+                }
+                return;
+            }
+
+            // Tab 0: Dynamic ZIP Stickers
+            if (isLoading[0]) {
+                chipScroll.setVisibility(View.GONE);
+                scroll.setVisibility(View.GONE);
+                emptyMsg.setText("Loading stickers from stickers.zip...");
+                emptyMsg.setVisibility(View.VISIBLE);
+                return;
+            }
+
+            if (loadedItems.isEmpty()) {
+                chipScroll.setVisibility(View.GONE);
+                scroll.setVisibility(View.GONE);
+                badgeCount.setText("0 stickers");
+                emptyMsg.setText("No stickers found.\nPlace PNG/JPG/WEBP images inside:\nassets/stickers/stickers.zip");
+                emptyMsg.setVisibility(View.VISIBLE);
+                return;
+            }
+
+            badgeCount.setText(loadedItems.size() + " stickers");
+            if (loadedCats.size() > 1) {
+                chipScroll.setVisibility(View.VISIBLE);
+                for (int i = 0; i < loadedCats.size(); i++) {
+                    String cat = loadedCats.get(i);
+                    boolean sel = cat.equals(activeCat[0]);
+                    TextView chip = new TextView(ctx);
+                    chip.setText(cat);
+                    chip.setTextSize(11.5f);
+                    chip.setTypeface(null, Typeface.BOLD);
+                    chip.setGravity(Gravity.CENTER);
+                    chip.setPadding(dp(ctx, 13), dp(ctx, 6), dp(ctx, 13), dp(ctx, 6));
+                    chip.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
+                            sel ? theme.accent : theme.surfaceWorkspace,
+                            sel ? theme.accent : theme.divider,
+                            dp(ctx, 15), dp(ctx, 1)));
+                    chip.setTextColor(sel ? Color.WHITE : 0xFF475569);
+                    LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 30));
+                    if (i < loadedCats.size() - 1) clp.rightMargin = dp(ctx, 6);
+                    chip.setOnClickListener(v -> {
+                        activeCat[0] = cat;
+                        renderHolder[0].run();
+                    });
+                    chipRow.addView(chip, clp);
+                }
+            } else {
+                chipScroll.setVisibility(View.GONE);
+            }
+
+            int thumbPx = dp(ctx, 62);
+            for (com.design.nova.studio.utils.StickerPackManager.StickerItem item : loadedItems) {
+                if (!"All".equals(activeCat[0]) && !item.category.equals(activeCat[0])) {
+                    continue;
+                }
+                android.widget.FrameLayout cell = new android.widget.FrameLayout(ctx);
+                cell.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
+                        0xFFF1F5F9, theme.divider, dp(ctx, 12), dp(ctx, 1)));
+                cell.setPadding(dp(ctx, 6), dp(ctx, 6), dp(ctx, 6), dp(ctx, 6));
+                android.widget.ImageView iv = new android.widget.ImageView(ctx);
+                iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+                iv.setContentDescription(item.name);
+                cell.addView(iv, new android.widget.FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+                GridLayout.LayoutParams glp = new GridLayout.LayoutParams();
+                glp.width = 0;
+                glp.height = dp(ctx, 68);
+                glp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+                glp.setMargins(dp(ctx, 4), dp(ctx, 4), dp(ctx, 4), dp(ctx, 4));
+                cell.setLayoutParams(glp);
+
+                cell.setOnClickListener(v -> {
+                    com.design.nova.studio.utils.AssetUtils.IO_EXECUTOR.execute(() -> {
+                        String path = com.design.nova.studio.utils.StickerPackManager
+                                .copyStickerToLayerFile(ctx, item);
+                        uiHandler.post(() -> {
+                            d.dismiss();
+                            if (path != null) {
+                                cb.onStickerFileSelected(path, item.name);
+                            }
+                        });
+                    });
+                });
+                grid.addView(cell);
+
+                // Decode thumbnail asynchronously for smooth 60fps scrolling
+                com.design.nova.studio.utils.AssetUtils.IO_EXECUTOR.execute(() -> {
+                    android.graphics.Bitmap bmp = com.design.nova.studio.utils.StickerPackManager
+                            .decodeThumbnail(item.file, thumbPx);
+                    if (bmp != null) {
+                        uiHandler.post(() -> {
+                            if (renderToken[0] == myToken && d.isShowing()) {
+                                iv.setImageBitmap(bmp);
+                            }
+                        });
+                    }
+                });
+            }
+            scroll.scrollTo(0, 0);
+        };
+
+        tabStickers.setOnClickListener(v -> { activeTab[0] = 0; renderHolder[0].run(); });
+        tabEmojis.setOnClickListener(v -> { activeTab[0] = 1; renderHolder[0].run(); });
+
+        renderHolder[0].run();
+        try {
+            showCard(d, ctx, root, 0.92f);
+        } catch (WindowManager.BadTokenException ignored) {
+            return;
         }
-        scroll.addView(grid);
-        root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 270)));
-        showCard(d, ctx, root, 0.90f);
+
+        com.design.nova.studio.utils.StickerPackManager.loadAsync(ctx, (items, cats) -> {
+            if (!d.isShowing()) return;
+            isLoading[0] = false;
+            loadedItems.clear();
+            loadedItems.addAll(items);
+            loadedCats.clear();
+            loadedCats.addAll(cats);
+            if (!loadedCats.contains(activeCat[0])) activeCat[0] = "All";
+            renderHolder[0].run();
+        });
     }
 
     public static void showBackgroundDialog(@NonNull Context ctx, ProjectModel project,
