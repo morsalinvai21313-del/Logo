@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.LruCache;
@@ -37,6 +38,7 @@ public final class StickerPackManager {
 
     public static final String ASSET_ZIP_PATH = "stickers/stickers.zip";
     private static final String CACHE_DIR_NAME = "stickers_zip_cache";
+    private static final String CUSTOM_DIR_NAME = "custom_stickers";
     private static final String PREFS_NAME = "lumina_editor_prefs";
     private static final String PREF_FINGERPRINT = "stickers_zip_fingerprint";
 
@@ -119,6 +121,10 @@ public final class StickerPackManager {
 
             List<StickerItem> items = new ArrayList<>();
             scanDirectory(cacheDir, cacheDir, items);
+            File customDir = new File(context.getFilesDir(), CUSTOM_DIR_NAME);
+            if (customDir.exists()) {
+                scanDirectory(customDir, customDir, items);
+            }
             items.sort(Comparator.comparing((StickerItem s) -> s.category.toLowerCase(Locale.ROOT))
                     .thenComparing(s -> s.name.toLowerCase(Locale.ROOT)));
 
@@ -126,6 +132,112 @@ public final class StickerPackManager {
             cachedItems = items;
             return new ArrayList<>(items);
         }
+    }
+
+    /**
+     * Imports a user-picked sticker ZIP in one tap. Folder names inside the ZIP
+     * become categories (a single wrapper folder around the categories is
+     * detected and stripped). Original image bytes are kept unchanged.
+     * Returns how many stickers were added.
+     */
+    public static int importStickerZip(@NonNull Context context, @NonNull Uri uri) {
+        synchronized (LOCK) {
+            try {
+                // First pass: list image entries to detect a wrapper folder.
+                List<String> names = new ArrayList<>();
+                try (InputStream raw = context.getContentResolver().openInputStream(uri);
+                     ZipInputStream zis = new ZipInputStream(new BufferedInputStream(raw))) {
+                    ZipEntry e;
+                    while ((e = zis.getNextEntry()) != null) {
+                        String n = decodeZipName(e.getName().replace('\\', '/'));
+                        if (!e.isDirectory() && isSupportedImage(n)
+                                && !new File(n).getName().startsWith(".")
+                                && !n.contains("__MACOSX/")) {
+                            names.add(n);
+                        }
+                        zis.closeEntry();
+                    }
+                }
+                if (names.isEmpty()) return 0;
+                String wrapper = null;
+                String first = names.get(0).split("/")[0];
+                boolean allWrapped = true;
+                for (String n : names) {
+                    String[] parts = n.split("/");
+                    if (parts.length < 3 || !parts[0].equals(first)) { allWrapped = false; break; }
+                }
+                if (allWrapped) wrapper = first + "/";
+
+                File customDir = new File(context.getFilesDir(), CUSTOM_DIR_NAME);
+                String rootCanonical = customDir.getCanonicalPath() + File.separator;
+                int added = 0;
+                try (InputStream raw = context.getContentResolver().openInputStream(uri);
+                     ZipInputStream zis = new ZipInputStream(new BufferedInputStream(raw))) {
+                    ZipEntry entry;
+                    byte[] buf = new byte[16384];
+                    while ((entry = zis.getNextEntry()) != null) {
+                        try {
+                            String name = decodeZipName(entry.getName().replace('\\', '/'));
+                            if (entry.isDirectory() || name.contains("..")
+                                    || name.contains("__MACOSX/")
+                                    || !isSupportedImage(name)
+                                    || new File(name).getName().startsWith(".")) {
+                                continue;
+                            }
+                            if (wrapper != null && name.startsWith(wrapper)) {
+                                name = name.substring(wrapper.length());
+                            }
+                            if (!name.contains("/")) {
+                                name = "Imported/" + name;
+                            }
+                            File target = new File(customDir, name);
+                            if (!target.getCanonicalPath().startsWith(rootCanonical)) continue;
+                            if (target.exists() && target.length() == entry.getSize()) {
+                                continue; // already imported
+                            }
+                            if (target.exists()) {
+                                String fn = target.getName();
+                                int dot = fn.lastIndexOf('.');
+                                String base = dot > 0 ? fn.substring(0, dot) : fn;
+                                String ext = dot > 0 ? fn.substring(dot) : "";
+                                target = new File(target.getParentFile(),
+                                        base + "_" + System.currentTimeMillis() % 100000 + ext);
+                            }
+                            File parent = target.getParentFile();
+                            if (parent != null && !parent.exists()) parent.mkdirs();
+                            try (FileOutputStream fos = new FileOutputStream(target)) {
+                                int len;
+                                while ((len = zis.read(buf)) > 0) fos.write(buf, 0, len);
+                            }
+                            added++;
+                        } finally {
+                            zis.closeEntry();
+                        }
+                    }
+                }
+                if (added > 0) {
+                    cachedFingerprint = null;
+                    cachedItems = null;
+                    THUMB_CACHE.evictAll();
+                }
+                return added;
+            } catch (Throwable t) {
+                return 0;
+            }
+        }
+    }
+
+    /** Decodes #Uxxxx escapes some ZIP tools use for non-ASCII folder names. */
+    private static String decodeZipName(String name) {
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("#U([0-9a-fA-F]{4})").matcher(name);
+        StringBuffer sb = new StringBuffer();
+        while (m.find()) {
+            m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(
+                    String.valueOf((char) Integer.parseInt(m.group(1), 16))));
+        }
+        m.appendTail(sb);
+        return sb.toString();
     }
 
     @NonNull

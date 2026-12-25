@@ -9,7 +9,12 @@ import androidx.core.content.res.ResourcesCompat;
 
 import com.design.nova.studio.R;
 
+import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -185,6 +190,60 @@ public final class FontManager {
             new File(path).delete();
             return null;
         }
+    }
+
+    /**
+     * Imports every .ttf/.otf font found inside a user-picked ZIP (any folder
+     * depth) into MY FONTS in one tap. Invalid font files are skipped.
+     * Returns how many fonts were added.
+     */
+    public static int importFontZip(Context context, Uri uri) {
+        if (context == null || uri == null) return 0;
+        File dir = AssetUtils.getAssetsDir(context, "fonts");
+        int added = 0;
+        byte[] buf = new byte[16384];
+        try (InputStream raw = context.getContentResolver().openInputStream(uri);
+             ZipInputStream zis = new ZipInputStream(new BufferedInputStream(raw))) {
+            ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                try {
+                    String name = new File(entry.getName().replace('\\', '/')).getName();
+                    String low = name.toLowerCase();
+                    if (entry.isDirectory() || name.startsWith(".")
+                            || entry.getName().contains("__MACOSX/")
+                            || (!low.endsWith(".ttf") && !low.endsWith(".otf"))) {
+                        continue;
+                    }
+                    File out = new File(dir, name);
+                    if (out.exists() && out.length() == entry.getSize()) {
+                        continue; // already imported
+                    }
+                    if (out.exists()) {
+                        int dot = name.lastIndexOf('.');
+                        out = new File(dir, name.substring(0, dot) + "_"
+                                + System.currentTimeMillis() % 100000 + name.substring(dot));
+                    }
+                    try (FileOutputStream fos = new FileOutputStream(out)) {
+                        int len;
+                        while ((len = zis.read(buf)) > 0) fos.write(buf, 0, len);
+                    }
+                    try {
+                        Typeface tf = Typeface.createFromFile(out);
+                        if (tf == null) throw new IllegalStateException("bad font");
+                        TYPEFACE_CACHE.put("path:" + out.getAbsolutePath(), tf);
+                        added++;
+                    } catch (Throwable bad) {
+                        //noinspection ResultOfMethodCallIgnored
+                        out.delete();
+                    }
+                } finally {
+                    zis.closeEntry();
+                }
+            }
+        } catch (Throwable t) {
+            return added;
+        }
+        return added;
     }
 
     @NonNull

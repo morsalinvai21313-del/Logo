@@ -60,6 +60,7 @@ public final class StudioFeatureDialogs {
         void onStickerFileSelected(String filePath, String label);
         void onEmojiSelected(String emoji, String label);
         void onRequestCustomSticker();
+        void onRequestImportStickerZip();
     }
     public interface BackgroundCallback {
         void onTransparent();
@@ -751,14 +752,28 @@ public final class StudioFeatureDialogs {
         root.addView(hdr);
 
         // Import custom PNG sticker button
-        TextView btnImport = pillBtn(ctx, "+ Import PNG Sticker", false);
+        TextView btnImport = pillBtn(ctx, "+ Import Sticker", false);
         btnImport.setBackground(com.design.nova.studio.utils.AppThemeManager.createRoundedPill(
                 theme.accentSoft, theme.accent, dp(ctx, 12), dp(ctx, 1)));
         btnImport.setTextColor(theme.accent);
         LinearLayout.LayoutParams impLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 40));
         impLp.topMargin = dp(ctx, 10);
-        btnImport.setOnClickListener(v -> { d.dismiss(); cb.onRequestCustomSticker(); });
+        btnImport.setOnClickListener(v -> {
+            // Two import choices: a single PNG sticker, or a whole sticker ZIP pack.
+            new android.app.AlertDialog.Builder(ctx)
+                    .setTitle("Import Sticker")
+                    .setItems(new CharSequence[]{"Import PNG Sticker", "Import Sticker ZIP"},
+                            (dialog, which) -> {
+                                d.dismiss();
+                                if (which == 0) {
+                                    cb.onRequestCustomSticker();
+                                } else {
+                                    cb.onRequestImportStickerZip();
+                                }
+                            })
+                    .show();
+        });
         root.addView(btnImport, impLp);
 
         // Tabs: STICKERS (ZIP) / EMOJIS

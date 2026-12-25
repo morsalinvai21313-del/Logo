@@ -45,6 +45,7 @@ public final class FontPickerDialog {
     public interface Callback {
         void onFontSelected(@NonNull FontManager.FontItem item);
         void onRequestImportFont();
+        void onRequestImportFontZip();
     }
 
     private FontPickerDialog() {
@@ -133,7 +134,7 @@ public final class FontPickerDialog {
 
         // Import custom font button (shown in MY FONTS)
         TextView btnImport = new TextView(ctx);
-        btnImport.setText("+ Import .TTF / .OTF Font");
+        btnImport.setText("+ Import Font");
         btnImport.setGravity(Gravity.CENTER);
         btnImport.setTextSize(12);
         btnImport.setTypeface(null, Typeface.BOLD);
@@ -145,8 +146,21 @@ public final class FontPickerDialog {
         impLp.topMargin = dp(ctx, 10);
         btnImport.setLayoutParams(impLp);
         btnImport.setOnClickListener(v -> {
-            dialog.dismiss();
-            callback.onRequestImportFont();
+            // Two import choices: one custom font file, or a ZIP with many fonts.
+            new android.app.AlertDialog.Builder(ctx)
+                    .setTitle("Import Font")
+                    .setItems(new CharSequence[]{
+                                    "Import Custom Font (.TTF / .OTF)",
+                                    "Import Font ZIP (many fonts)"},
+                            (d, which) -> {
+                                dialog.dismiss();
+                                if (which == 0) {
+                                    callback.onRequestImportFont();
+                                } else {
+                                    callback.onRequestImportFontZip();
+                                }
+                            })
+                    .show();
         });
         root.addView(btnImport);
 

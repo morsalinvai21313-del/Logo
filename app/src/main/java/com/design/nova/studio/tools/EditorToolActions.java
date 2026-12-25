@@ -53,6 +53,7 @@ public final class EditorToolActions {
         void cancelHistoryAndRestore(String beforeJson);
         void redrawCanvasAndSync();
         void requestPickFont();
+        void requestPickFontZip();
         void requestPickTexture(LayerModel target);
         void enterEraserMode(ImageLayer layer);
     }
@@ -761,6 +762,11 @@ public final class EditorToolActions {
             @Override
             public void onRequestImportFont() {
                 host.requestPickFont();
+            }
+
+            @Override
+            public void onRequestImportFontZip() {
+                host.requestPickFontZip();
             }
         });
     }

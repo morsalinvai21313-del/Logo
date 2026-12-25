@@ -5,8 +5,12 @@ import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -45,6 +49,7 @@ import com.design.nova.studio.canvas.LayerRenderer;
 import com.design.nova.studio.canvas.ShapePathBuilder;
 import com.design.nova.studio.dialogs.ColorPickerDialog;
 import com.design.nova.studio.dialogs.ExportDialog;
+import com.design.nova.studio.dialogs.OnlineImportDialog;
 import com.design.nova.studio.dialogs.RelativeSizeDialog;
 import com.design.nova.studio.dialogs.StudioFeatureDialogs;
 import com.design.nova.studio.dialogs.StudioFeatureDialogs.SliderSpec;
@@ -186,6 +191,8 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
     private ActivityResultLauncher<String[]> fontPickerLauncher;
     private ActivityResultLauncher<String[]> importProjectLauncher;
     private ActivityResultLauncher<String> exportProjectLauncher;
+    private ActivityResultLauncher<String[]> stickerZipLauncher;
+    private ActivityResultLauncher<String[]> fontZipLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -438,6 +445,47 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
                             toast(message);
                         }
                     });
+                });
+
+        fontZipLauncher = registerForActivityResult(
+                new ActivityResultContracts.OpenDocument(),
+                uri -> {
+                    if (uri == null) return;
+                    toast("Importing font ZIP...");
+                    new Thread(() -> {
+                        int added = FontManager.importFontZip(this, uri);
+                        runOnUiThread(() -> {
+                            if (added > 0) {
+                                toast(added + " fonts added to MY FONTS");
+                                LayerModel sel = getSelectedLayer();
+                                if (sel instanceof TextLayer) {
+                                    com.design.nova.studio.tools.EditorToolActions
+                                            .openFontPicker(this, (TextLayer) sel);
+                                }
+                            } else {
+                                toast("No .ttf/.otf fonts found in this ZIP");
+                            }
+                        });
+                    }).start();
+                });
+
+        stickerZipLauncher = registerForActivityResult(
+                new ActivityResultContracts.OpenDocument(),
+                uri -> {
+                    if (uri == null) return;
+                    toast("Importing sticker ZIP...");
+                    new Thread(() -> {
+                        int added = com.design.nova.studio.utils.StickerPackManager
+                                .importStickerZip(this, uri);
+                        runOnUiThread(() -> {
+                            if (added > 0) {
+                                toast(added + " stickers added");
+                                openStickerPicker();
+                            } else {
+                                toast("No stickers found in this ZIP");
+                            }
+                        });
+                    }).start();
                 });
 
         exportProjectLauncher = registerForActivityResult(
@@ -1055,6 +1103,7 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
 
         // ---- IMAGE STUDIO ----
         findViewById(R.id.toolImgImport).setOnClickListener(v -> launchPhotoPicker(PICK_IMAGE_LAYER));
+        setupOnlineImportTile();
         findViewById(R.id.toolImgCrop).setOnClickListener(v -> {
             ImageLayer il = requireSelectedImage();
             if (il != null) EditorToolActions.openImageCrop(this, il);
@@ -2070,6 +2119,134 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
         });
     }
 
+    /**
+     * Wires the Online Import tile next to the Import tile. Uses the layout
+     * tile when present; otherwise builds an identical tile in code.
+     */
+    private void setupOnlineImportTile() {
+        View tile = findViewById(R.id.toolImgOnlineImport);
+        if (tile == null) {
+            View importTile = findViewById(R.id.toolImgImport);
+            if (importTile == null || !(importTile.getParent() instanceof LinearLayout)) return;
+            LinearLayout parent = (LinearLayout) importTile.getParent();
+            LinearLayout online = new LinearLayout(this);
+            online.setOrientation(LinearLayout.VERTICAL);
+            online.setGravity(android.view.Gravity.CENTER);
+            online.setLayoutParams(new LinearLayout.LayoutParams(importTile.getLayoutParams()));
+            online.setPadding(importTile.getPaddingLeft(), importTile.getPaddingTop(),
+                    importTile.getPaddingRight(), importTile.getPaddingBottom());
+            online.setBackground(importTile.getBackground());
+            online.setClickable(true);
+            online.setFocusable(true);
+            // Black-and-white globe + download arrow, same outline style as
+            // the other tool icons (no colorful emoji).
+            ImageView globe = new ImageView(this);
+            globe.setImageDrawable(new OnlineGlobeDrawable());
+            int iconSize = Math.round(24 * getResources().getDisplayMetrics().density);
+            LinearLayout.LayoutParams iconLp =
+                    new LinearLayout.LayoutParams(iconSize, iconSize);
+            iconLp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+            online.addView(globe, iconLp);
+            TextView label = new TextView(this);
+            label.setText("Online");
+            label.setTextSize(11);
+            label.setTextColor(0xFF181C24);
+            label.setGravity(android.view.Gravity.CENTER);
+            online.addView(label);
+            parent.addView(online, parent.indexOfChild(importTile) + 1);
+            tile = online;
+        }
+        tile.setOnClickListener(v -> OnlineImportDialog.show(this, this::addOnlineImages));
+    }
+
+
+    /** Globe with a download arrow, drawn in black outline like other tool icons. */
+    private static final class OnlineGlobeDrawable extends Drawable {
+        private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        OnlineGlobeDrawable() {
+            stroke.setStyle(Paint.Style.STROKE);
+            stroke.setColor(0xFF181C24);
+            stroke.setStrokeCap(Paint.Cap.ROUND);
+            stroke.setStrokeJoin(Paint.Join.ROUND);
+            fill.setStyle(Paint.Style.FILL);
+            fill.setColor(0xFF181C24);
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas) {
+            android.graphics.Rect b = getBounds();
+            float size = Math.min(b.width(), b.height());
+            float cx = b.exactCenterX();
+            float cy = b.exactCenterY();
+            float r = size * 0.40f;
+            stroke.setStrokeWidth(Math.max(1.5f, size * 0.075f));
+            // Globe circle
+            canvas.drawCircle(cx, cy, r, stroke);
+            // Horizontal line
+            canvas.drawLine(cx - r, cy, cx + r, cy, stroke);
+            // Vertical ellipse (meridian)
+            RectF oval = new RectF(cx - r * 0.45f, cy - r, cx + r * 0.45f, cy + r);
+            canvas.drawOval(oval, stroke);
+            // Download arrow at bottom-right
+            float ax = cx + r * 0.78f;
+            float ay = cy + r * 0.55f;
+            canvas.drawLine(ax, ay - r * 0.42f, ax, ay + r * 0.10f, stroke);
+            android.graphics.Path head = new android.graphics.Path();
+            head.moveTo(ax - r * 0.30f, ay + r * 0.02f);
+            head.lineTo(ax + r * 0.30f, ay + r * 0.02f);
+            head.lineTo(ax, ay + r * 0.52f);
+            head.close();
+            canvas.drawPath(head, fill);
+        }
+
+        @Override public void setAlpha(int alpha) {
+            stroke.setAlpha(alpha);
+            fill.setAlpha(alpha);
+        }
+
+        @Override public void setColorFilter(android.graphics.ColorFilter colorFilter) {
+            stroke.setColorFilter(colorFilter);
+            fill.setColorFilter(colorFilter);
+        }
+
+        @Override public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
+    }
+
+    /** Adds images downloaded via Online Import as canvas layers (cascade offset). */
+    private void addOnlineImages(List<String> paths) {
+        if (paths == null || paths.isEmpty()) return;
+        float maxDim = Math.min(project.canvasWidth, project.canvasHeight)
+                * (paths.size() == 1 ? 0.65f : 0.5f);
+        beginHistory();
+        ImageLayer last = null;
+        for (int i = 0; i < paths.size(); i++) {
+            String path = paths.get(i);
+            Bitmap bmp = AssetUtils.loadBitmapCached(path, 1600);
+            float w = maxDim, h = maxDim;
+            if (bmp != null) {
+                float ratio = bmp.getWidth() / (float) Math.max(1, bmp.getHeight());
+                if (ratio >= 1f) { w = maxDim; h = maxDim / ratio; }
+                else { h = maxDim; w = maxDim * ratio; }
+            }
+            ImageLayer il = new ImageLayer(path, "Online Image", w, h);
+            float offset = (i - (paths.size() - 1) / 2f) * 48f;
+            il.x = project.canvasWidth * 0.5f + offset;
+            il.y = project.canvasHeight * 0.5f + offset;
+            project.layers.add(il);
+            last = il;
+        }
+        if (last != null) canvasView.setSelectedLayerId(last.id);
+        commitHistory();
+        redrawCanvasAndSync();
+        toast(paths.size() == 1
+                ? "1 image imported to canvas"
+                : paths.size() + " images imported to canvas");
+    }
+
     private void launchPhotoPicker(int purpose) {
         pendingImagePurpose = purpose;
         photoPickerLauncher.launch(new PickVisualMediaRequest.Builder()
@@ -2129,6 +2306,13 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
             @Override
             public void onRequestCustomSticker() {
                 launchPhotoPicker(PICK_STICKER_IMAGE);
+            }
+
+            @Override
+            public void onRequestImportStickerZip() {
+                stickerZipLauncher.launch(new String[]{
+                        "application/zip", "application/x-zip-compressed",
+                        "application/octet-stream"});
             }
         });
     }
@@ -2631,6 +2815,11 @@ public class MainActivity extends AppCompatActivity implements EditorToolActions
     }
     @Override public void requestPickFont() {
         fontPickerLauncher.launch(new String[]{"font/*", "application/octet-stream", "*/*"});
+    }
+    @Override public void requestPickFontZip() {
+        fontZipLauncher.launch(new String[]{
+                "application/zip", "application/x-zip-compressed",
+                "application/octet-stream"});
     }
     @Override public void requestPickTexture(LayerModel target) {
         pendingTextureTarget = target;

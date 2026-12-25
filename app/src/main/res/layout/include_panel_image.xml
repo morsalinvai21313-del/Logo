@@ -19,6 +19,11 @@
             <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_import" />
         </LinearLayout>
 
+<LinearLayout android:id="@+id/toolImgOnlineImport" style="@style/Lumina.ToolTile">
+            <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_online_import" android:src="@drawable/ic_online_import" />
+            <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_online_import" />
+        </LinearLayout>
+
         <LinearLayout android:id="@+id/toolImgCrop" style="@style/Lumina.ToolTile">
             <ImageView style="@style/Lumina.ToolTileIcon" android:contentDescription="@string/tool_crop" android:src="@drawable/ic_crop" />
             <TextView style="@style/Lumina.ToolTileLabel" android:text="@string/tool_crop" />
